@@ -16,7 +16,7 @@ Decision [0002](0002-ai-first-codebase-is-the-demonstration.md) made the AI-firs
 
 The heart of the project is a model that predicts the flow of money between the asset classes from real-world conditions, such as the amount of liquidity and how it is distributed. The AI-first way of building it is still part of the case study, but the project no longer depends on that being accepted as its main contribution.
 
-What exactly the model predicts, from which inputs, over what horizon and how it is tested is open question 12.
+What the model predicts is settled in [0032](0032-the-model-predicts-strong-asset-classes-and-flows-and-the-briefing-uses-it.md): which asset classes are expected to do well, and where the money should flow. Its inputs, horizon and test are open question 12.
 
 ## Alternatives and why they were dropped
 
@@ -27,4 +27,6 @@ What exactly the model predicts, from which inputs, over what horizon and how it
 - Decision [0002](0002-ai-first-codebase-is-the-demonstration.md) is superseded.
 - A machine learning model becomes a certain touchpoint with the lecture, not an optional one.
 - Claude Code notes the project brief's known limits now apply to the model directly. There have been few liquidity cycles since 2008, so a model has few independent examples to learn from. And it has to be tested on data it was not fitted to, against a simple baseline.
-- The role of the LLM-written briefing, which decision [0008](0008-briefing-writer-is-the-central-product.md) made "the central feature of the product", is now unclear. It is on the attention list.
+- The role of the LLM-written briefing, which decision [0008](0008-briefing-writer-is-the-central-product.md) made "the central feature of the product", stays, and uses the model's predictions ([0032](0032-the-model-predicts-strong-asset-classes-and-flows-and-the-briefing-uses-it.md)).
+
+Updated on 2026-12-05: [0032](0032-the-model-predicts-strong-asset-classes-and-flows-and-the-briefing-uses-it.md) settled what the model predicts and what the briefing does with it.

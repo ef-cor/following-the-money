@@ -10,9 +10,9 @@ Starting from 2008, how did the amount of money in the system and the value of t
 
 ## Product
 
-A briefing writer: after each data refresh, an LLM receives the computed numbers and writes a short briefing that explains what happened and why (decision [0008](decisions/0008-briefing-writer-is-the-central-product.md)). The analysis below exists to feed it.
+A briefing writer: after each data refresh, an LLM receives the computed numbers and writes a short briefing that explains what happened and why, and reports what the prediction model expects (decisions [0008](decisions/0008-briefing-writer-is-the-central-product.md) and [0032](decisions/0032-the-model-predicts-strong-asset-classes-and-flows-and-the-briefing-uses-it.md)). The analysis and the model below feed it.
 
-The prediction model in step 6 is now the heart of the project (decision [0026](decisions/0026-a-model-that-predicts-the-flow-of-money-is-at-the-heart.md)). Whether the briefing stays the product, and how it uses the model, is not settled.
+The prediction model in step 6 is the heart of the project (decision [0026](decisions/0026-a-model-that-predicts-the-flow-of-money-is-at-the-heart.md)). The briefing stays the product and uses the model's predictions (decision [0032](decisions/0032-the-model-predicts-strong-asset-classes-and-flows-and-the-briefing-uses-it.md)).
 
 ## Approach
 
@@ -20,8 +20,8 @@ The prediction model in step 6 is now the heart of the project (decision [0026](
 2. **Growth.** Follow both from that date onward on a common scale (starting value = 100).
 3. **Source of growth.** For each asset class, separate the growth that matches the growth of the money supply ("money printing") from the remainder, and compare the remainder with investor flow data where such data exists ("more people investing"). The exact method is open; see open question 4.
 4. **Cross-asset reaction.** Measure how the asset classes move relative to each other over the period, and whether a change in one tends to be followed by a change in another.
-5. **Briefing.** Pass the results of steps 1 to 4, together with evidence for causes, to the LLM and publish what it writes. Where the evidence comes from is open question 9.
-6. **Prediction.** Build a model that predicts the flow of money between the asset classes from real-world conditions, such as the amount of liquidity and how it is distributed (decision [0026](decisions/0026-a-model-that-predicts-the-flow-of-money-is-at-the-heart.md)). This is the heart of the project. What exactly it predicts, from which inputs, over what horizon and how it is tested is open question 12.
+5. **Briefing.** Pass the results of steps 1 to 4 and the model's predictions from step 6, together with evidence for causes, to the LLM and publish what it writes. Where the evidence comes from is open question 9.
+6. **Prediction.** Build a model that predicts the flow of money between the asset classes from real-world conditions, such as the amount of liquidity and how it is distributed (decision [0026](decisions/0026-a-model-that-predicts-the-flow-of-money-is-at-the-heart.md)). This is the heart of the project. It predicts which asset classes are expected to do well, from their historic trends, and where the money should flow (decision [0032](decisions/0032-the-model-predicts-strong-asset-classes-and-flows-and-the-briefing-uses-it.md)). Its horizon, inputs and test are open question 12.
 
 The asset classes are global equities, government bonds, gold, Bitcoin, commodities and real estate (decision [0007](decisions/0007-six-asset-classes.md)).
 
