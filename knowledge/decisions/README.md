@@ -24,6 +24,13 @@ A record is never rewritten after it is accepted. If a decision changes, write a
 | [0007](0007-six-asset-classes.md) | Six asset classes are tracked | accepted |
 | [0008](0008-briefing-writer-is-the-central-product.md) | An LLM-written briefing is the central feature of the product | accepted |
 | [0009](0009-scaffold-ai-tooling-up-front.md) | Scaffold the AI tooling up front | accepted |
+| [0010](0010-python-with-uv-ruff-and-pytest.md) | Python, with uv, ruff and pytest | accepted |
+| [0011](0011-initial-agent-tooling.md) | The initial set of agent tooling | accepted |
+| [0012](0012-briefs-and-independent-verification-not-line-by-line-reading.md) | The author relies on briefs and independent verification, not on reading every line | superseded by 0015 |
+| [0013](0013-verification-pipeline.md) | The verification pipeline: brief, independent review, machine checks, attention list | accepted |
+| [0014](0014-stop-hook-reminds-agent-to-propose-commits.md) | A Stop hook reminds the agent to propose commits | accepted |
+| [0015](0015-the-author-reads-the-code-with-briefs-as-a-guide.md) | The author reads the code, with the briefs as a guide | accepted |
+| [0016](0016-mypy-in-strict-mode-as-the-type-checker.md) | mypy in strict mode as the type checker | accepted |
 
 ## Template
 

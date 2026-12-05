@@ -6,7 +6,11 @@
 
 ## Outcome
 
-Rejected. The author's reason was not recorded. The assessment rule is unchanged: the author must still be able to explain every line handed in, without a formal step in the process that checks it. The risk named in decision 0002 therefore stays open.
+Rejected. Decision 0012 records what the author chose in its place; the author later softened that in decision 0015, which is the one in force.
+
+The author's reason: all the code will be written by AI, and the amount already written exceeds what a person can read. Understanding the code still matters, but the author is more concerned with building a pipeline whose output can be verified. Briefs should say what is being done; how it is done is checked by another AI agent. What the author needs, for themselves and for the presentation, is to know why every decision was taken, where their attention is needed and what they should know. Knowing every line does not make sense.
+
+The assessment rule that this proposal was written for is unchanged; decision 0012 deals with that conflict.
 
 ## Context
 

@@ -25,7 +25,7 @@ The asset classes are global equities, government bonds, gold, Bitcoin, commodit
 
 ## What the project demonstrates
 
-The main demonstration is how an AI engineer works: a codebase where a coding agent does most of the implementation, steered by standing instructions, a knowledge repo, decision records and automated checks, and where the author can still explain every line. The analysis is kept simple so that the time goes into this.
+The main demonstration is how an AI engineer works: a codebase where a coding agent does most of the implementation, steered by standing instructions, a knowledge repo, decision records and automated checks. Every piece of work passes a verification pipeline: a brief, a review by a second agent that did not write the code, machine checks, and a list of what needs the author (decision 0013). The author reads the code with the briefs as a guide (decision 0015). The analysis is kept simple so that the time goes into this.
 
 ## Known limits
 
