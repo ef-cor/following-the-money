@@ -1,0 +1,23 @@
+# Runs the same checks as on the author's machine, on every push and pull request.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Same uv version as on the author's machine. uv then installs the Python
+      # version named in .python-version.
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.3"
+      # --locked fails if uv.lock is out of date, so CI installs exactly the locked versions.
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest

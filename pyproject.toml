@@ -1,0 +1,25 @@
+[project]
+name = "following-the-money"
+version = "0.1.0"
+description = "Global liquidity and asset rotation, explained by an LLM-written briefing"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.ruff]
+line-length = 100
+
+# strict: every function must say what types it takes and returns, and mypy
+# rejects code where those types do not fit together.
+[tool.mypy]
+strict = true
+files = ["tests", ".claude/hooks"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

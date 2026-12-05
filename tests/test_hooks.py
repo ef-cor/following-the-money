@@ -1,0 +1,109 @@
+"""Runs the two hook scripts the way Claude Code runs them and checks what they do.
+
+Each hook is a script that reads JSON on standard input and answers with an
+exit code: 0 means "nothing to say", 2 means "send my message to the agent".
+"""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+PROJECT = Path(__file__).parent.parent
+HOOKS = PROJECT / ".claude" / "hooks"
+
+
+def run_hook(
+    script: str, payload: dict[str, object], project: Path
+) -> subprocess.CompletedProcess[str]:
+    """Run one hook script with the given JSON on standard input."""
+    return subprocess.run(
+        [sys.executable, str(HOOKS / script)],
+        input=json.dumps(payload),
+        env={**os.environ, "CLAUDE_PROJECT_DIR": str(project)},
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
+def format_hook(path: Path) -> subprocess.CompletedProcess[str]:
+    """Run the format hook as if the agent had just edited the file at path."""
+    return run_hook("format_python.py", {"tool_input": {"file_path": str(path)}}, PROJECT)
+
+
+def test_format_hook_ignores_files_that_are_not_python(tmp_path: Path) -> None:
+    note = tmp_path / "note.md"
+    note.write_text("x = [1,2]\n", encoding="utf-8")
+    assert format_hook(note).returncode == 0
+    assert note.read_text(encoding="utf-8") == "x = [1,2]\n"
+
+
+def test_format_hook_reformats_and_stays_silent_on_correct_code(tmp_path: Path) -> None:
+    code = tmp_path / "ok.py"
+    code.write_text("x: list[int] = [1,2,\n   3]\n", encoding="utf-8")
+    assert format_hook(code).returncode == 0
+    assert code.read_text(encoding="utf-8") == "x: list[int] = [1, 2, 3]\n"
+
+
+def test_format_hook_reports_a_type_error(tmp_path: Path) -> None:
+    code = tmp_path / "wrong_type.py"
+    code.write_text("def one() -> str:\n    return 1\n", encoding="utf-8")
+    result = format_hook(code)
+    assert result.returncode == 2
+    assert "Incompatible return value type" in result.stderr
+
+
+def test_format_hook_reports_an_unused_import_and_keeps_it(tmp_path: Path) -> None:
+    code = tmp_path / "unused.py"
+    code.write_text("import json\n", encoding="utf-8")
+    result = format_hook(code)
+    assert result.returncode == 2
+    assert "F401" in result.stderr
+    assert code.read_text(encoding="utf-8") == "import json\n"
+
+
+def git(repo: Path, *args: str, when: str = "") -> None:
+    """Run a git command in a scratch repository, optionally pretending it is another time."""
+    env = {**os.environ}
+    if when:
+        env["GIT_AUTHOR_DATE"] = env["GIT_COMMITTER_DATE"] = when
+    identity = ["-c", "user.name=Test", "-c", "user.email=test@example.com"]
+    subprocess.run(
+        ["git", "-C", str(repo), *identity, *args], check=True, capture_output=True, env=env
+    )
+
+
+def repo_with_old_commit(tmp_path: Path) -> Path:
+    """Make a scratch repository whose only commit is dated in the year 2020."""
+    git(tmp_path, "init")
+    (tmp_path / "a.txt").write_text("first\n", encoding="utf-8")
+    git(tmp_path, "add", "a.txt")
+    git(tmp_path, "commit", "-m", "first", when="2020-01-01T12:00:00")
+    return tmp_path
+
+
+def test_commit_hook_is_silent_when_nothing_changed(tmp_path: Path) -> None:
+    repo = repo_with_old_commit(tmp_path)
+    assert run_hook("remind_commit.py", {}, repo).returncode == 0
+
+
+def test_commit_hook_reminds_once_about_old_uncommitted_work(tmp_path: Path) -> None:
+    repo = repo_with_old_commit(tmp_path)
+    (repo / "new").mkdir()
+    (repo / "new" / "b.txt").write_text("b\n", encoding="utf-8")
+    (repo / "new" / "c.txt").write_text("c\n", encoding="utf-8")
+
+    first = run_hook("remind_commit.py", {}, repo)
+    assert first.returncode == 2
+    assert "2 file(s)" in first.stderr
+
+    # Straight afterwards it must stay silent, or it would nag after every turn.
+    assert run_hook("remind_commit.py", {}, repo).returncode == 0
+
+
+def test_commit_hook_lets_the_agent_stop_after_a_reminder(tmp_path: Path) -> None:
+    repo = repo_with_old_commit(tmp_path)
+    (repo / "b.txt").write_text("b\n", encoding="utf-8")
+    assert run_hook("remind_commit.py", {"stop_hook_active": True}, repo).returncode == 0
