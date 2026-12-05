@@ -15,6 +15,7 @@ The project asks how global liquidity and six asset classes have grown since 200
 | `knowledge/sources.md` | Every external data set, model and library, with its licence |
 | `knowledge/experiments.md` | Each experiment, with the expectation written before the run |
 | `CLAUDE.md` | Standing instructions for the coding agent |
+| `tools/` | The attention page: a local web page where the author answers the agent's questions and decisions |
 | `.claude/` | Agent tooling: hooks, permissions, skills and two reviewer subagents |
 | `tests/` | Tests, including checks that the knowledge repo is consistent |
 | `docs/` | Course material: the assessment brief and the original project outline |
@@ -22,6 +23,16 @@ The project asks how global liquidity and six asset classes have grown since 200
 ## Status
 
 Topic, starting date and asset classes are decided, the prediction model is the heart of the project, and the agent tooling is set up. No analysis or model code yet.
+
+## The attention page
+
+Everything the coding agent needs from the author (proposed decisions, questions, gaps) is on a local web page. Start it with
+
+```
+uv run python tools/attention_app.py
+```
+
+It opens http://127.0.0.1:8765. Pick an option or write an answer and press Send; the agent sees it with the next message. Each person's list is kept in their own `author/attention.json`, which is not committed.
 
 ## Running the checks
 

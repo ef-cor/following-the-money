@@ -1,4 +1,4 @@
-"""Runs the two hook scripts the way Claude Code runs them and checks what they do.
+"""Runs the hook scripts the way Claude Code runs them and checks what they do.
 
 Each hook is a script that reads JSON on standard input and answers with an
 exit code: 0 means "nothing to say", 2 means "send my message to the agent".
@@ -117,3 +117,28 @@ def test_commit_hook_lets_the_agent_stop_after_a_reminder(tmp_path: Path) -> Non
     repo = repo_with_old_commit(tmp_path)
     (repo / "b.txt").write_text("b\n", encoding="utf-8")
     assert run_hook("remind_commit.py", {"stop_hook_active": True}, repo).returncode == 0
+
+
+def write_answers(project: Path, answers: dict[str, object]) -> None:
+    """Write an attention file with one item and the given answers."""
+    (project / "author").mkdir()
+    item = {"id": "push", "kind": "action", "title": "Push to GitHub", "body": ""}
+    data = {"items": [item], "answers": answers}
+    (project / "author" / "attention.json").write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_answers_hook_passes_on_an_answer_not_yet_handled(tmp_path: Path) -> None:
+    write_answers(tmp_path, {"push": {"choice": "Push now", "text": "", "handled": False}})
+    result = run_hook("new_answers.py", {"prompt": "hi"}, tmp_path)
+    assert result.returncode == 0
+    assert "push (Push to GitHub): Push now" in result.stdout
+
+
+def test_answers_hook_is_silent_once_answers_are_handled(tmp_path: Path) -> None:
+    write_answers(tmp_path, {"push": {"choice": "Push now", "text": "", "handled": True}})
+    assert run_hook("new_answers.py", {"prompt": "hi"}, tmp_path).stdout == ""
+
+
+def test_answers_hook_is_silent_without_an_attention_file(tmp_path: Path) -> None:
+    result = run_hook("new_answers.py", {"prompt": "hi"}, tmp_path)
+    assert (result.returncode, result.stdout) == (0, "")

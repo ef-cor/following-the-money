@@ -19,7 +19,11 @@ line-length = 100
 # rejects code where those types do not fit together.
 [tool.mypy]
 strict = true
-files = ["tests", ".claude/hooks"]
+files = ["tests", ".claude/hooks", "tools"]
+# Lets the tests' "import attention_app" be checked against tools/attention_app.py.
+mypy_path = "tools"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Lets the tests import the scripts in tools/ by name, such as attention_app.
+pythonpath = ["tools"]

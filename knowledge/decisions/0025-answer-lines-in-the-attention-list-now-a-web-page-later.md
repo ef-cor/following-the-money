@@ -1,7 +1,7 @@
 # 0025: The attention list gets answer lines now; a web page for it waits until after the submission
 
 - Date: 2026-12-05
-- Status: proposed
+- Status: rejected
 - Decided by: proposed by Claude Code, in answer to the author's idea of a web page
 
 ## Context
@@ -29,3 +29,7 @@ All reasons are Claude Code's.
 - The attention list grows a few lines per item.
 - The web page, if built later, can use the same structure: an item, its options, an answer.
 - Either way the page would be part of the demonstration: it is where the person in the loop answers the agent.
+
+## Outcome
+
+Rejected by the author on 2026-12-05, who wants the web page now: to answer decisions and attention items interactively instead of reading the Markdown file. Decision 0029 records what was built.

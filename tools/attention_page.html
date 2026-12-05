@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention list · Following the money</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f8; --card: #ffffff; --text: #1c2230; --muted: #5f6878; --line: #dde1e8;
+    --accent: #2f5bd3; --accent-soft: #e8eefc;
+    --wait: #8a5a00; --wait-soft: #fbf0d9;
+    --ok: #1d6f46; --ok-soft: #e1f3e8;
+    --bad: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121519; --card: #1b1f26; --text: #e6e9ef; --muted: #9aa3b2; --line: #2c323c;
+      --accent: #84a6ff; --accent-soft: #222b3f;
+      --wait: #f0b65e; --wait-soft: #33291a;
+      --ok: #6fd29e; --ok-soft: #1b2d24;
+      --bad: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 18px 80px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+           flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; }
+  .summary { color: var(--muted); margin-top: 4px; }
+  .summary strong { color: var(--text); }
+  .refresh { font: inherit; font-size: 13px; color: var(--accent); background: none;
+             border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+  .hint { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+
+  details.section { margin-top: 28px; }
+  details.section > summary { list-style: none; cursor: pointer; display: flex; align-items: center;
+                              gap: 8px; font-weight: 650; font-size: 16px; margin-bottom: 12px; }
+  details.section > summary::-webkit-details-marker { display: none; }
+  details.section > summary::before { content: "▸"; color: var(--muted); width: 12px; }
+  details.section[open] > summary::before { content: "▾"; }
+  .count { font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+           border-radius: 999px; padding: 1px 8px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+          padding: 16px 18px; margin-bottom: 12px; }
+  .card.waiting { border-left: 4px solid var(--wait); }
+  .card.replied { border-left: 4px solid var(--ok); }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .card h3 { font-size: 15px; margin: 0 0 6px; }
+  .pill { font-size: 12px; font-weight: 600; white-space: nowrap; border-radius: 999px; padding: 2px 9px; }
+  .pill.open { background: var(--accent-soft); color: var(--accent); }
+  .pill.waiting { background: var(--wait-soft); color: var(--wait); }
+  .pill.replied, .pill.done { background: var(--ok-soft); color: var(--ok); }
+
+  .body p { margin: 0 0 8px; }
+  .body ul { margin: 0 0 8px; padding-left: 20px; }
+  .body li.numbered { list-style: none; margin-left: -20px; }
+  .body h4 { font-size: 14px; margin: 14px 0 4px; }
+  .body pre { font-size: 12px; overflow-x: auto; background: var(--bg); padding: 8px; border-radius: 6px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--bg);
+         padding: 1px 4px; border-radius: 4px; }
+  details.record { margin: 4px 0 8px; }
+  details.record > summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+  details.record .body { border-left: 3px solid var(--line); padding-left: 12px; margin-top: 8px; }
+
+  .options { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+  .options button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card);
+                    color: var(--text); border-radius: 8px; padding: 6px 12px; cursor: pointer; text-align: left; }
+  .options button:hover { border-color: var(--accent); }
+  .options button.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
+                             font-weight: 600; }
+  textarea { width: 100%; min-height: 56px; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
+             padding: 8px 10px; font: inherit; font-size: 14px; background: var(--bg); color: var(--text); }
+  textarea:focus, .options button:focus-visible, .submit:focus-visible { outline: 2px solid var(--accent);
+                                                                         outline-offset: 1px; }
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .submit { font: inherit; font-size: 14px; font-weight: 600; background: var(--accent); color: #fff;
+            border: none; border-radius: 8px; padding: 7px 16px; cursor: pointer; }
+  .submit:disabled { opacity: 0.45; cursor: default; }
+  .error { color: var(--bad); font-size: 13px; }
+
+  .answer, .reply { margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+  .answer { background: var(--wait-soft); }
+  .reply { background: var(--ok-soft); }
+  .label { font-weight: 600; }
+  .when { color: var(--muted); font-size: 12px; }
+  .empty { color: var(--muted); text-align: center; margin-top: 48px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text);
+           color: var(--bg); padding: 8px 16px; border-radius: 8px; font-size: 14px; opacity: 0;
+           transition: opacity 0.2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Attention list</h1>
+      <div class="summary" id="summary">Loading…</div>
+    </div>
+    <button class="refresh" id="refresh" type="button">Refresh</button>
+  </header>
+  <p class="hint">Pick an option, add a comment if you like, and press Send. Claude sees your answers
+    the next time you send it a message. This page updates itself when Claude changes the list.</p>
+  <div id="sections"></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// The sections, in order: [kind, heading, open when the page first loads].
+const SECTIONS = [
+  ["decision", "Decisions waiting for your answer", true],
+  ["action", "Needs your action", true],
+  ["later", "When you have time", true],
+  ["older-record", "Older records made out of date", true],
+  ["not-verified", "Not verified", false],
+];
+const REFRESH_SECONDS = 4;
+
+let data = { items: [], answers: {} };
+let lastText = "";            // the last response from the server, to skip re-drawing when nothing changed
+const drafts = {};            // item id -> {choice, text}: picked or typed, not yet sent
+const sectionOpen = {};       // heading -> whether the author has that section open
+const recordOpen = new Set(); // ids of decisions whose full record is shown
+
+// ---------- talking to the server ----------
+
+async function refresh(force) {
+  try {
+    const response = await fetch("/api/items", { cache: "no-store" });
+    const text = await response.text();
+    if (!response.ok) throw new Error(JSON.parse(text).error);
+    if (text === lastText && !force) return;
+    lastText = text;
+    data = JSON.parse(text);
+    render();
+  } catch (error) {
+    document.getElementById("summary").textContent = "Cannot reach the server: " + error.message;
+  }
+}
+
+async function send(id) {
+  const draft = drafts[id] || {};
+  const response = await fetch("/api/answer", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, choice: draft.choice || "", text: draft.text || "" }),
+  });
+  const result = await response.json();
+  if (!response.ok) return result.error;
+  delete drafts[id];
+  toast("Sent. Claude will see it with your next message.");
+  await refresh(true);
+  return null;
+}
+
+// While the author is typing, re-drawing the page would take away the cursor, so wait.
+setInterval(() => {
+  if (document.activeElement && document.activeElement.tagName === "TEXTAREA") return;
+  refresh(false);
+}, REFRESH_SECONDS * 1000);
+document.getElementById("refresh").addEventListener("click", () => refresh(true));
+
+// ---------- drawing the page ----------
+
+// Where an item stands, from the author's point of view.
+function stateOf(item) {
+  const answer = data.answers[item.id];
+  if (item.done) return ["done", "Done"];
+  if (answer && answer.handled) return ["replied", "Claude replied"];
+  if (answer) return ["waiting", "Waiting for Claude"];
+  return ["open", "Open"];
+}
+
+function render() {
+  const container = document.getElementById("sections");
+  container.innerHTML = "";
+  const open = data.items.filter((item) => !item.done);
+  const waiting = open.filter((item) => stateOf(item)[0] === "waiting").length;
+  const toAnswer = open.filter((item) => ["open", "replied"].includes(stateOf(item)[0])
+                                         && item.kind !== "not-verified").length;
+  document.getElementById("summary").innerHTML =
+    `<strong>${toAnswer}</strong> to answer · <strong>${waiting}</strong> waiting for Claude · ` +
+    `updated ${new Date().toLocaleTimeString()}`;
+
+  for (const [kind, heading, openByDefault] of SECTIONS) {
+    const items = open.filter((item) => item.kind === kind);
+    if (items.length) container.append(section(heading, items, openByDefault));
+  }
+  const done = data.items.filter((item) => item.done);
+  if (done.length) container.append(section("Done", done, false));
+  if (!data.items.length) {
+    container.innerHTML = '<p class="empty">Nothing needs you right now.</p>';
+  }
+}
+
+function section(heading, items, openByDefault) {
+  const details = element("details", "section");
+  details.open = heading in sectionOpen ? sectionOpen[heading] : openByDefault;
+  details.addEventListener("toggle", () => { sectionOpen[heading] = details.open; });
+  const summary = element("summary");
+  summary.append(heading, element("span", "count", String(items.length)));
+  details.append(summary);
+  for (const item of items) details.append(card(item));
+  return details;
+}
+
+function card(item) {
+  const [state, label] = stateOf(item);
+  const answer = data.answers[item.id];
+  const article = element("article", "card " + state);
+
+  const head = element("div", "card-head");
+  head.append(element("h3", "", item.title), element("span", "pill " + state, label));
+  article.append(head);
+
+  if (item.kind === "decision") {
+    // Show the record's "Decision" part; the whole record is one click away.
+    const decision = sectionOf(item.body, "Decision");
+    if (decision) article.append(markdownBlock(decision));
+    const record = element("details", "record");
+    record.open = recordOpen.has(item.id);
+    record.addEventListener("toggle", () => {
+      record.open ? recordOpen.add(item.id) : recordOpen.delete(item.id);
+    });
+    record.append(element("summary", "", "Read the whole record"), markdownBlock(item.body));
+    article.append(record);
+  } else if (item.body) {
+    article.append(markdownBlock(item.body));
+  }
+
+  if (answer) {
+    const box = element("div", "answer");
+    box.innerHTML = `<span class="label">Your answer:</span> ${escapeHtml(answer.choice || "")}` +
+      (answer.text ? ` — ${escapeHtml(answer.text)}` : "") +
+      ` <span class="when">${escapeHtml(answer.at || "")}</span>`;
+    article.append(box);
+    if (answer.reply) {
+      const reply = element("div", "reply");
+      reply.innerHTML = `<span class="label">Claude:</span> ${inline(answer.reply)}`;
+      article.append(reply);
+    }
+  }
+
+  if (!item.done) article.append(form(item, answer));
+  return article;
+}
+
+// The options, the comment box and the Send button for one item.
+function form(item, answer) {
+  const draft = drafts[item.id] || (drafts[item.id] = { choice: "", text: "" });
+  const wrapper = element("div");
+  const sendButton = element("button", "submit", answer ? "Send new answer" : "Send");
+  sendButton.type = "button";
+  const update = () => { sendButton.disabled = !draft.choice && !draft.text.trim(); };
+
+  if (item.options && item.options.length) {
+    const options = element("div", "options");
+    for (const option of item.options) {
+      const button = element("button", draft.choice === option ? "selected" : "", option);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        draft.choice = draft.choice === option ? "" : option;
+        for (const other of options.children) {
+          other.classList.toggle("selected", other.textContent === draft.choice);
+        }
+        update();
+      });
+      options.append(button);
+    }
+    wrapper.append(options);
+  }
+
+  const comment = element("textarea");
+  comment.placeholder = item.options && item.options.length
+    ? "Comment (optional)" : "Your answer";
+  comment.value = draft.text;
+  comment.addEventListener("input", () => { draft.text = comment.value; update(); });
+  wrapper.append(comment);
+
+  const actions = element("div", "actions");
+  const error = element("span", "error");
+  sendButton.addEventListener("click", async () => {
+    sendButton.disabled = true;
+    let problem;
+    try {
+      problem = await send(item.id);
+    } catch (failure) {
+      problem = "Could not reach the server: " + failure.message;
+    }
+    if (problem) { error.textContent = problem; update(); }
+  });
+  actions.append(sendButton, error);
+  wrapper.append(actions);
+  update();
+  return wrapper;
+}
+
+// ---------- small helpers ----------
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function toast(message) {
+  const node = document.getElementById("toast");
+  node.textContent = message;
+  node.classList.add("show");
+  setTimeout(() => node.classList.remove("show"), 2500);
+}
+
+// The text under "## <name>" in a record, up to the next "## " heading.
+function sectionOf(markdown, name) {
+  const match = markdown.match(new RegExp("\\n## " + name + "\\n([\\s\\S]*?)(?=\\n## |$)"));
+  return match ? match[1].trim() : "";
+}
+
+function markdownBlock(text) {
+  const block = element("div", "body");
+  block.innerHTML = markdown(text);
+  return block;
+}
+
+function escapeHtml(text) {
+  return text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+// Code, bold and links inside one line. Links show only their text: the files
+// they point to cannot be opened from the browser.
+function inline(text) {
+  return escapeHtml(text)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+}
+
+// Just enough Markdown for the records and items: headings, paragraphs, bullet
+// and numbered lists (indented ones too), and tables shown as plain text.
+function markdown(text) {
+  const out = [];
+  let paragraph = [];
+  let inList = false;
+  const flush = () => {
+    if (paragraph.length) out.push("<p>" + inline(paragraph.join(" ")) + "</p>");
+    paragraph = [];
+  };
+  const closeList = () => { if (inList) out.push("</ul>"); inList = false; };
+
+  for (const line of text.split("\n")) {
+    const heading = line.match(/^#{1,4} (.*)$/);
+    const bullet = line.match(/^(\s*)[-*] (.*)$/);
+    const numbered = line.match(/^(\s*)(\d+\.) (.*)$/);
+    if (!line.trim()) { flush(); closeList(); continue; }
+    if (heading) { flush(); closeList(); out.push("<h4>" + inline(heading[1]) + "</h4>"); continue; }
+    if (bullet || numbered) {
+      flush();
+      if (!inList) { out.push("<ul>"); inList = true; }
+      const indent = (bullet || numbered)[1].length * 8;
+      out.push(bullet
+        ? `<li style="margin-left:${indent}px">${inline(bullet[2])}</li>`
+        : `<li class="numbered" style="margin-left:${indent}px">${numbered[2]} ${inline(numbered[3])}</li>`);
+      continue;
+    }
+    if (line.trimStart().startsWith("|")) {
+      flush(); closeList();
+      const last = out[out.length - 1];
+      if (last && last.startsWith("<pre>")) {
+        out[out.length - 1] = last.replace(/<\/pre>$/, "\n" + escapeHtml(line) + "</pre>");
+      } else {
+        out.push("<pre>" + escapeHtml(line) + "</pre>");
+      }
+      continue;
+    }
+    if (inList && /^\s+\S/.test(line)) {
+      // An indented line that continues the list item above it.
+      out[out.length - 1] = out[out.length - 1].replace(/<\/li>$/, " " + inline(line.trim()) + "</li>");
+      continue;
+    }
+    closeList();
+    paragraph.push(line.trim());
+  }
+  flush();
+  closeList();
+  return out.join("");
+}
+
+refresh(true);
+</script>
+</body>
+</html>

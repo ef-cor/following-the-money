@@ -74,7 +74,7 @@ print(
     "Before ending your turn: commit each piece of work that is finished and has passed "
     "the verification pipeline, one commit per piece with a message saying what and why. "
     "Leave everything else uncommitted, including work that waits for the author's "
-    "answer, and say on author/attention.md what it is and why. Do not start new work "
+    "answer, and say on the attention list (author/attention.json) what it is and why. Do not start new work "
     "because of this reminder. Never commit author/ and never push (decision 0023).",
     file=sys.stderr,
 )
