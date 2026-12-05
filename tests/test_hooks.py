@@ -168,3 +168,16 @@ def test_hooks_stay_silent_in_a_role_run(tmp_path: Path) -> None:
     edit: dict[str, object] = {"tool_input": {"file_path": str(code)}}
     assert run_hook("format_python.py", edit, PROJECT, role="pedagogue").returncode == 0
     assert code.read_text(encoding="utf-8") == "x = [1,2]\n", "the format hook did nothing"
+
+
+def test_answers_hook_passes_on_ideas_with_the_go_ahead(tmp_path: Path) -> None:
+    (tmp_path / "author").mkdir()
+    built = {"id": "idea-1", "kind": "idea", "title": "Briefing", "stage": "build"}
+    taken = {"id": "idea-2", "kind": "idea", "title": "Old", "stage": "build", "picked_up": True}
+    planning = {"id": "idea-3", "kind": "idea", "title": "Figures", "stage": "architect"}
+    data = {"items": [built, taken, planning], "answers": {}}
+    (tmp_path / "author" / "attention.json").write_text(json.dumps(data), encoding="utf-8")
+    result = run_hook("new_answers.py", {"prompt": "hi"}, tmp_path)
+    assert "go-ahead to build 1 idea(s)" in result.stdout
+    assert "- idea-1: Briefing" in result.stdout
+    assert "idea-2" not in result.stdout and "idea-3" not in result.stdout

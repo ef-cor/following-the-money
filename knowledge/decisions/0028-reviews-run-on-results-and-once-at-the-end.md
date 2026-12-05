@@ -29,3 +29,5 @@ All reasons are Claude Code's.
 
 - Problems in tooling and data-loading code may only be found at the end.
 - The `code-reviewer` instructions now review against a description of the work (the request, or the walkthrough) instead of a brief.
+
+Updated on 2026-12-05: a plan can now also be reviewed before it is built, by the Marquee, when the author sends it there ([0036](0036-work-moves-through-four-roles-and-the-author-routes-every-step.md)). The reviews of results and the review at the end stay as decided here.

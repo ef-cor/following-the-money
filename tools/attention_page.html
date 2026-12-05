@@ -11,7 +11,7 @@
     --accent: #2f5bd3; --accent-soft: #e8eefc;
     --wait: #8a5a00; --wait-soft: #fbf0d9;
     --ok: #1d6f46; --ok-soft: #e1f3e8;
-    --bad: #b3261e;
+    --bad: #b3261e; --bad-soft: #fbe4e2;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -19,7 +19,7 @@
       --accent: #84a6ff; --accent-soft: #222b3f;
       --wait: #f0b65e; --wait-soft: #33291a;
       --ok: #6fd29e; --ok-soft: #1b2d24;
-      --bad: #ff8a80;
+      --bad: #ff8a80; --bad-soft: #3a1f1d;
     }
   }
   * { box-sizing: border-box; }
@@ -29,31 +29,40 @@
   header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
            flex-wrap: wrap; }
   h1 { font-size: 22px; margin: 0; }
+  nav a { color: var(--accent); font-size: 14px; margin-left: 12px; }
   .summary { color: var(--muted); margin-top: 4px; }
   .summary strong { color: var(--text); }
   .refresh { font: inherit; font-size: 13px; color: var(--accent); background: none;
              border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
   .hint { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
 
-  details.section { margin-top: 28px; }
-  details.section > summary { list-style: none; cursor: pointer; display: flex; align-items: center;
-                              gap: 8px; font-weight: 650; font-size: 16px; margin-bottom: 12px; }
-  details.section > summary::-webkit-details-marker { display: none; }
-  details.section > summary::before { content: "▸"; color: var(--muted); width: 12px; }
-  details.section[open] > summary::before { content: "▾"; }
+  details.section, details.new-idea { margin-top: 28px; }
+  details.section > summary, details.new-idea > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center;
+    gap: 8px; font-weight: 650; font-size: 16px; margin-bottom: 12px; }
+  details.section > summary::-webkit-details-marker,
+  details.new-idea > summary::-webkit-details-marker { display: none; }
+  details.section > summary::before, details.new-idea > summary::before { content: "▸"; color: var(--muted); width: 12px; }
+  details.section[open] > summary::before, details.new-idea[open] > summary::before { content: "▾"; }
   .count { font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent);
            border-radius: 999px; padding: 1px 8px; }
+  .count.yours { background: var(--wait-soft); color: var(--wait); }
+  .role-line { color: var(--muted); font-size: 13px; font-weight: 400; }
 
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
           padding: 16px 18px; margin-bottom: 12px; }
-  .card.waiting { border-left: 4px solid var(--wait); }
+  .card.waiting, .card.yours { border-left: 4px solid var(--wait); }
   .card.replied { border-left: 4px solid var(--ok); }
+  .card.working { border-left: 4px solid var(--accent); }
+  .card.failed { border-left: 4px solid var(--bad); }
   .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
   .card h3 { font-size: 15px; margin: 0 0 6px; }
+  .from { color: var(--muted); font-size: 12px; margin: -4px 0 6px; }
   .pill { font-size: 12px; font-weight: 600; white-space: nowrap; border-radius: 999px; padding: 2px 9px; }
-  .pill.open { background: var(--accent-soft); color: var(--accent); }
-  .pill.waiting { background: var(--wait-soft); color: var(--wait); }
+  .pill.open, .pill.working { background: var(--accent-soft); color: var(--accent); }
+  .pill.waiting, .pill.yours { background: var(--wait-soft); color: var(--wait); }
   .pill.replied, .pill.done { background: var(--ok-soft); color: var(--ok); }
+  .pill.failed { background: var(--bad-soft); color: var(--bad); }
 
   .body p { margin: 0 0 8px; }
   .body ul { margin: 0 0 8px; padding-left: 20px; }
@@ -66,16 +75,36 @@
   details.record > summary { cursor: pointer; color: var(--accent); font-size: 14px; }
   details.record .body { border-left: 3px solid var(--line); padding-left: 12px; margin-top: 8px; }
 
+  .thread { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .move { font-size: 13px; color: var(--muted); margin: 6px 0; }
+  .move strong { color: var(--text); }
+  .move .said { color: var(--text); }
+  details.entry { margin: 8px 0; border-left: 3px solid var(--accent); padding-left: 12px; }
+  details.entry.marquee { border-left-color: var(--wait); }
+  details.entry.builder { border-left-color: var(--ok); }
+  details.entry > summary { cursor: pointer; font-size: 14px; font-weight: 600; }
+  details.entry .body { margin-top: 6px; }
+  .verdict { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; margin-left: 6px; }
+  .verdict.GO { background: var(--ok-soft); color: var(--ok); }
+  .verdict.GO-WITH-CONDITIONS { background: var(--wait-soft); color: var(--wait); }
+  .verdict.NO-GO { background: var(--bad-soft); color: var(--bad); }
+  .verdict.unclear { background: var(--bg); color: var(--muted); }
+  .failure { margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: 14px;
+             background: var(--bad-soft); color: var(--bad); }
+  .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
   .options { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
   .options button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card);
                     color: var(--text); border-radius: 8px; padding: 6px 12px; cursor: pointer; text-align: left; }
   .options button:hover { border-color: var(--accent); }
   .options button.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
                              font-weight: 600; }
-  textarea { width: 100%; min-height: 56px; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
+  textarea, input[type="text"] { width: 100%; border: 1px solid var(--line); border-radius: 8px;
              padding: 8px 10px; font: inherit; font-size: 14px; background: var(--bg); color: var(--text); }
-  textarea:focus, .options button:focus-visible, .submit:focus-visible { outline: 2px solid var(--accent);
-                                                                         outline-offset: 1px; }
+  textarea { min-height: 56px; resize: vertical; }
+  .new-idea textarea { min-height: 110px; margin-top: 8px; }
+  textarea:focus, input:focus, .options button:focus-visible, .submit:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px; }
   .actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
   .submit { font: inherit; font-size: 14px; font-weight: 600; background: var(--accent); color: #fff;
             border: none; border-radius: 8px; padding: 7px 16px; cursor: pointer; }
@@ -101,30 +130,54 @@
       <h1>Attention list</h1>
       <div class="summary" id="summary">Loading…</div>
     </div>
-    <button class="refresh" id="refresh" type="button">Refresh</button>
+    <div>
+      <button class="refresh" id="refresh" type="button">Refresh</button>
+    </div>
   </header>
-  <p class="hint">Pick an option, add a comment if you like, and press Send. Claude sees your answers
-    the next time you send it a message. This page updates itself when Claude changes the list.</p>
+  <p class="hint">Every idea starts with you, and you move it: to the Architect for a plan, to the Marquee
+    for critique, or ahead to be built. The Architect and the Marquee answer here, in a few minutes.
+    The Builder (Claude in the chat) sees your go-ahead and your other answers with your next message.</p>
+
+  <details class="new-idea" id="new-idea">
+    <summary>New idea</summary>
+    <div class="card">
+      <input type="text" id="idea-title" placeholder="Title: what should be built, in a few words">
+      <textarea id="idea-body" placeholder="The idea: what, why, and the direction it should go in"></textarea>
+      <div class="actions">
+        <button class="submit" id="idea-add" type="button">Add idea</button>
+        <span class="error" id="idea-error"></span>
+      </div>
+    </div>
+  </details>
+
   <div id="sections"></div>
 </main>
 <div class="toast" id="toast"></div>
 
 <script>
-// The sections, in order: [kind, heading, open when the page first loads].
+// The sections, in order: [key, heading, what each role does, open when the page first loads].
+// Ideas are grouped by stage ("stage:author" and so on), other items by kind.
 const SECTIONS = [
-  ["decision", "Decisions waiting for your answer", true],
-  ["action", "Needs your action", true],
-  ["later", "When you have time", true],
-  ["older-record", "Older records made out of date", true],
-  ["not-verified", "Not verified", false],
+  ["stage:author", "Author", "you decide what is built, and where it goes next", true],
+  ["stage:architect", "Architect", "plans what it is built with", true],
+  ["stage:marquee", "Marquee", "looks for the plan's faults", true],
+  ["stage:build", "Build", "waiting for the Builder", true],
+  ["decision", "Decisions waiting for your answer", "", true],
+  ["action", "Needs your action", "", true],
+  ["later", "When you have time", "", true],
+  ["older-record", "Older records made out of date", "", true],
+  ["not-verified", "Not verified", "", false],
 ];
+const ROLE_NAMES = { author: "You", architect: "Architect", marquee: "Marquee", builder: "Builder" };
+const ENTRY_TITLES = { architect: "Architect's plan", marquee: "Marquee's review", builder: "Builder" };
 const REFRESH_SECONDS = 4;
 
-let data = { items: [], answers: {} };
+let data = { items: [], answers: {}, moves: {}, needs_comment: [] };
 let lastText = "";            // the last response from the server, to skip re-drawing when nothing changed
 const drafts = {};            // item id -> {choice, text}: picked or typed, not yet sent
 const sectionOpen = {};       // heading -> whether the author has that section open
 const recordOpen = new Set(); // ids of decisions whose full record is shown
+const entryOpen = {};         // "id:index" -> whether a thread entry is open
 
 // ---------- talking to the server ----------
 
@@ -133,7 +186,8 @@ async function refresh(force) {
     const response = await fetch("/api/items", { cache: "no-store" });
     const text = await response.text();
     if (!response.ok) throw new Error(JSON.parse(text).error);
-    if (text === lastText && !force) return;
+    // While a role works, re-draw anyway, so its "working for n min" stays current.
+    if (text === lastText && !force && !anyRunning()) return;
     lastText = text;
     data = JSON.parse(text);
     render();
@@ -142,32 +196,82 @@ async function refresh(force) {
   }
 }
 
-async function send(id) {
-  const draft = drafts[id] || {};
-  const response = await fetch("/api/answer", {
+async function post(path, body) {
+  const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id, choice: draft.choice || "", text: draft.text || "" }),
+    body: JSON.stringify(body),
   });
   const result = await response.json();
-  if (!response.ok) return result.error;
-  delete drafts[id];
-  toast("Sent. Claude will see it with your next message.");
+  return response.ok ? [result, null] : [null, result.error];
+}
+
+async function send(item) {
+  const draft = drafts[item.id] || {};
+  const [, problem] = item.kind === "idea"
+    ? await post("/api/move", { id: item.id, action: draft.choice || "", comment: draft.text || "" })
+    : await post("/api/answer", { id: item.id, choice: draft.choice || "", text: draft.text || "" });
+  if (problem) return problem;
+  toast(item.kind === "idea" ? sentMessage(draft.choice) : "Sent. Claude will see it with your next message.");
+  delete drafts[item.id];
   await refresh(true);
   return null;
 }
 
+function sentMessage(action) {
+  if (/Architect|Revise/.test(action)) return "Sent to the Architect. Its plan appears here in a few minutes.";
+  if (/Marquee/.test(action)) return "Sent to the Marquee. Its review appears here in a few minutes.";
+  if (action === "Retry") return "Started again.";
+  if (action === "Go ahead") return "Go-ahead given. The Builder sees it with your next chat message.";
+  return "Done.";
+}
+
+document.getElementById("idea-add").addEventListener("click", async () => {
+  const title = document.getElementById("idea-title");
+  const body = document.getElementById("idea-body");
+  const error = document.getElementById("idea-error");
+  const [, problem] = await post("/api/idea", { title: title.value, body: body.value });
+  if (problem) { error.textContent = problem; return; }
+  title.value = ""; body.value = ""; error.textContent = "";
+  document.getElementById("new-idea").open = false;
+  toast("Idea added under Author. Choose where it goes next.");
+  await refresh(true);
+});
+
 // While the author is typing, re-drawing the page would take away the cursor, so wait.
 setInterval(() => {
-  if (document.activeElement && document.activeElement.tagName === "TEXTAREA") return;
+  const active = document.activeElement;
+  if (active && ["TEXTAREA", "INPUT"].includes(active.tagName)) return;
   refresh(false);
 }, REFRESH_SECONDS * 1000);
 document.getElementById("refresh").addEventListener("click", () => refresh(true));
 
-// ---------- drawing the page ----------
+// ---------- where things stand ----------
 
-// Where an item stands, from the author's point of view.
+function anyRunning() {
+  return data.items.some((item) => item.run && item.run.status === "running");
+}
+
+function minutesSince(time) {
+  const minutes = Math.floor((Date.now() - new Date(time).getTime()) / 60000);
+  return minutes < 1 ? "under a minute" : minutes + " min";
+}
+
+// Where an item stands, from the author's point of view: [state, label].
 function stateOf(item) {
+  if (item.kind === "idea") {
+    const run = item.run;
+    if (item.stage === "dropped") return ["done", "Dropped"];
+    if (item.stage === "done") return ["done", "Built"];
+    if (run && run.status === "running") {
+      return ["working", `${ROLE_NAMES[run.role]} working · ${minutesSince(run.started)}`];
+    }
+    if (run && run.status === "failed") return ["failed", `${ROLE_NAMES[run.role]} failed`];
+    if (item.stage === "build") {
+      return ["waiting", item.picked_up ? "The Builder is on it" : "Waiting for the Builder"];
+    }
+    return ["yours", "Your move"];
+  }
   const answer = data.answers[item.id];
   if (item.done) return ["done", "Done"];
   if (answer && answer.handled) return ["replied", "Claude replied"];
@@ -175,37 +279,116 @@ function stateOf(item) {
   return ["open", "Open"];
 }
 
+function needsAuthor(item) {
+  const state = stateOf(item)[0];
+  if (item.kind === "idea") return state === "yours" || state === "failed";
+  return ["open", "replied"].includes(state) && item.kind !== "not-verified";
+}
+
+function sectionKey(item) {
+  return item.kind === "idea" ? "stage:" + item.stage : item.kind;
+}
+
+// ---------- drawing the page ----------
+
 function render() {
   const container = document.getElementById("sections");
   container.innerHTML = "";
   const open = data.items.filter((item) => !item.done);
+  const yours = open.filter(needsAuthor).length;
+  const working = open.filter((item) => stateOf(item)[0] === "working").length;
   const waiting = open.filter((item) => stateOf(item)[0] === "waiting").length;
-  const toAnswer = open.filter((item) => ["open", "replied"].includes(stateOf(item)[0])
-                                         && item.kind !== "not-verified").length;
   document.getElementById("summary").innerHTML =
-    `<strong>${toAnswer}</strong> to answer · <strong>${waiting}</strong> waiting for Claude · ` +
-    `updated ${new Date().toLocaleTimeString()}`;
+    `<strong>${yours}</strong> need you · <strong>${working}</strong> being worked on · ` +
+    `<strong>${waiting}</strong> waiting for Claude · updated ${new Date().toLocaleTimeString()}`;
 
-  for (const [kind, heading, openByDefault] of SECTIONS) {
-    const items = open.filter((item) => item.kind === kind);
-    if (items.length) container.append(section(heading, items, openByDefault));
+  for (const [key, heading, role, openByDefault] of SECTIONS) {
+    const items = open.filter((item) => sectionKey(item) === key);
+    if (items.length) container.append(section(heading, role, items, openByDefault));
   }
   const done = data.items.filter((item) => item.done);
-  if (done.length) container.append(section("Done", done, false));
+  if (done.length) container.append(section("Done", "", done, false));
   if (!data.items.length) {
-    container.innerHTML = '<p class="empty">Nothing needs you right now.</p>';
+    container.innerHTML = '<p class="empty">Nothing needs you right now. Add an idea above.</p>';
   }
 }
 
-function section(heading, items, openByDefault) {
+function section(heading, role, items, openByDefault) {
   const details = element("details", "section");
   details.open = heading in sectionOpen ? sectionOpen[heading] : openByDefault;
   details.addEventListener("toggle", () => { sectionOpen[heading] = details.open; });
   const summary = element("summary");
-  summary.append(heading, element("span", "count", String(items.length)));
+  summary.append(heading);
+  if (role) summary.append(element("span", "role-line", "· " + role));
+  summary.append(element("span", "count", String(items.length)));
+  const yours = items.filter(needsAuthor).length;
+  if (yours && yours !== items.length) summary.append(element("span", "count yours", yours + " need you"));
   details.append(summary);
-  for (const item of items) details.append(card(item));
+  for (const item of items) details.append(item.kind === "idea" ? ideaCard(item) : card(item));
   return details;
+}
+
+function ideaCard(item) {
+  const [state, label] = stateOf(item);
+  const article = element("article", "card " + state);
+  const head = element("div", "card-head");
+  head.append(element("h3", "", item.title), element("span", "pill " + state, label));
+  article.append(head);
+  if (item.from === "builder") article.append(element("div", "from", "Proposed by the Builder"));
+  if (item.body) article.append(markdownBlock(item.body));
+
+  if (item.thread.length) article.append(thread(item));
+  if (item.run && item.run.status === "failed") {
+    article.append(element("div", "failure", "The run failed: " + item.run.error));
+  }
+  if (item.stage === "build") {
+    article.append(element("p", "note", item.picked_up
+      ? "The Builder has picked this up."
+      : "The Builder sees your go-ahead with your next message in the chat."));
+  } else if (!item.done) {
+    article.append(ideaForm(item, state));
+  }
+  return article;
+}
+
+function thread(item) {
+  const box = element("div", "thread");
+  // The newest answer from a role is open by default; earlier ones are one click away.
+  let lastRoleEntry = -1;
+  item.thread.forEach((entry, index) => { if (entry.role !== "author") lastRoleEntry = index; });
+  item.thread.forEach((entry, index) => {
+    if (entry.role === "author") {
+      const line = element("div", "move");
+      line.innerHTML = `You chose <strong>${escapeHtml(entry.action)}</strong>` +
+        (entry.text ? `: <span class="said">${inline(entry.text)}</span>` : "") +
+        ` <span class="when">${escapeHtml(entry.at)}</span>`;
+      box.append(line);
+      return;
+    }
+    const details = element("details", "entry " + entry.role);
+    const key = item.id + ":" + index;
+    details.open = key in entryOpen ? entryOpen[key] : index === lastRoleEntry;
+    details.addEventListener("toggle", () => { entryOpen[key] = details.open; });
+    const summary = element("summary", "", ENTRY_TITLES[entry.role] || entry.role);
+    if (entry.verdict) {
+      summary.append(element("span", "verdict " + entry.verdict.replace(/ /g, "-"), entry.verdict));
+    }
+    summary.append(" ", element("span", "when", entry.at));
+    details.append(summary, markdownBlock(entry.text));
+    box.append(details);
+  });
+  return box;
+}
+
+// The moves the idea's stage offers, the comment box and the Send button.
+function ideaForm(item, state) {
+  let actions = Object.keys(data.moves[item.stage] || {});
+  if (state === "working") actions = ["Drop"];
+  if (state === "failed") actions = ["Retry", ...actions];
+  const needsComment = new Set(data.needs_comment);
+  return form(item, actions, (draft) => needsComment.has(draft.choice)
+    ? "Say what to change (needed for " + draft.choice + ")"
+    : "Comment (optional): it goes to the next role with the idea");
 }
 
 function card(item) {
@@ -245,38 +428,45 @@ function card(item) {
     }
   }
 
-  if (!item.done) article.append(form(item, answer));
+  if (!item.done) {
+    const options = item.options || [];
+    article.append(form(item, options, () => options.length ? "Comment (optional)" : "Your answer",
+                        answer ? "Send new answer" : "Send"));
+  }
   return article;
 }
 
-// The options, the comment box and the Send button for one item.
-function form(item, answer) {
+// Option buttons, a comment box and a Send button. `placeholder` gives the comment
+// box's hint for the current draft.
+function form(item, options, placeholder, sendLabel) {
   const draft = drafts[item.id] || (drafts[item.id] = { choice: "", text: "" });
+  if (draft.choice && !options.includes(draft.choice)) draft.choice = "";
   const wrapper = element("div");
-  const sendButton = element("button", "submit", answer ? "Send new answer" : "Send");
+  const sendButton = element("button", "submit", sendLabel || "Send");
   sendButton.type = "button";
-  const update = () => { sendButton.disabled = !draft.choice && !draft.text.trim(); };
+  const comment = element("textarea");
+  const update = () => {
+    sendButton.disabled = item.kind === "idea" ? !draft.choice : !draft.choice && !draft.text.trim();
+    comment.placeholder = placeholder(draft);
+  };
 
-  if (item.options && item.options.length) {
-    const options = element("div", "options");
-    for (const option of item.options) {
+  if (options.length) {
+    const row = element("div", "options");
+    for (const option of options) {
       const button = element("button", draft.choice === option ? "selected" : "", option);
       button.type = "button";
       button.addEventListener("click", () => {
         draft.choice = draft.choice === option ? "" : option;
-        for (const other of options.children) {
+        for (const other of row.children) {
           other.classList.toggle("selected", other.textContent === draft.choice);
         }
         update();
       });
-      options.append(button);
+      row.append(button);
     }
-    wrapper.append(options);
+    wrapper.append(row);
   }
 
-  const comment = element("textarea");
-  comment.placeholder = item.options && item.options.length
-    ? "Comment (optional)" : "Your answer";
   comment.value = draft.text;
   comment.addEventListener("input", () => { draft.text = comment.value; update(); });
   wrapper.append(comment);
@@ -287,7 +477,7 @@ function form(item, answer) {
     sendButton.disabled = true;
     let problem;
     try {
-      problem = await send(item.id);
+      problem = await send(item);
     } catch (failure) {
       problem = "Could not reach the server: " + failure.message;
     }
@@ -312,7 +502,7 @@ function toast(message) {
   const node = document.getElementById("toast");
   node.textContent = message;
   node.classList.add("show");
-  setTimeout(() => node.classList.remove("show"), 2500);
+  setTimeout(() => node.classList.remove("show"), 3000);
 }
 
 // The text under "## <name>" in a record, up to the next "## " heading.
@@ -340,12 +530,14 @@ function inline(text) {
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 }
 
-// Just enough Markdown for the records and items: headings, paragraphs, bullet
-// and numbered lists (indented ones too), and tables shown as plain text.
+// Just enough Markdown for the records, items and the roles' answers: headings,
+// paragraphs, bullet and numbered lists (indented ones too), fenced code, and
+// tables shown as plain text.
 function markdown(text) {
   const out = [];
   let paragraph = [];
   let inList = false;
+  let fence = null;  // the lines of a fenced code block being read, or null
   const flush = () => {
     if (paragraph.length) out.push("<p>" + inline(paragraph.join(" ")) + "</p>");
     paragraph = [];
@@ -353,6 +545,12 @@ function markdown(text) {
   const closeList = () => { if (inList) out.push("</ul>"); inList = false; };
 
   for (const line of text.split("\n")) {
+    if (line.trimStart().startsWith("```")) {
+      if (fence === null) { flush(); closeList(); fence = []; }
+      else { out.push("<pre>" + escapeHtml(fence.join("\n")) + "</pre>"); fence = null; }
+      continue;
+    }
+    if (fence !== null) { fence.push(line); continue; }
     const heading = line.match(/^#{1,4} (.*)$/);
     const bullet = line.match(/^(\s*)[-*] (.*)$/);
     const numbered = line.match(/^(\s*)(\d+\.) (.*)$/);
@@ -385,6 +583,7 @@ function markdown(text) {
     closeList();
     paragraph.push(line.trim());
   }
+  if (fence !== null) out.push("<pre>" + escapeHtml(fence.join("\n")) + "</pre>");
   flush();
   closeList();
   return out.join("");

@@ -33,3 +33,5 @@ Everything that needs the author was kept in `author/attention.md` (decision [00
 - Proposed decisions no longer need to be copied onto the list, so the test that checked the copy is replaced by tests of the server itself.
 - The agent edits JSON instead of Markdown. A broken file stops the page from loading; a test checks the real file when it exists.
 - The author's answers reach the agent only when the author next sends it a message, or at the start of a session.
+
+Updated on 2026-12-05: the page also carries the ideas of [0036](0036-work-moves-through-four-roles-and-the-author-routes-every-step.md), grouped by stage, and starts the Architect and the Marquee in the background ([0037](0037-the-page-runs-the-roles-as-headless-claude-code.md)), so their answers reach the page without a message to the agent. The server now refuses requests addressed to any host but 127.0.0.1 or localhost, and POST requests that are not JSON or come from another web site.
