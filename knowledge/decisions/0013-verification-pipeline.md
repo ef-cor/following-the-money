@@ -1,7 +1,7 @@
 # 0013: The verification pipeline: brief, independent review, machine checks, attention list
 
 - Date: 2026-12-05
-- Status: accepted
+- Status: superseded by 0027
 - Decided by: proposed by Claude Code; accepted by the author on 2026-12-05. At acceptance the author also decided to read the code (decision 0015), so the last paragraph of the decision was changed to say so, and stage 3 was reworded to say where each check runs.
 
 ## Context

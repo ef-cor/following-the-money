@@ -1,8 +1,8 @@
 # 0024: The project keeps the name "Following the money"
 
 - Date: 2026-12-05
-- Status: proposed
-- Decided by: proposed by Claude Code
+- Status: accepted
+- Decided by: proposed by Claude Code; accepted by the author on 2026-12-05, who created the repository as `following-the-money`
 
 ## Context
 

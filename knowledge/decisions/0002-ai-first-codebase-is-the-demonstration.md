@@ -1,7 +1,7 @@
 # 0002: The AI-first codebase is the main demonstration; the predictive model is optional
 
 - Date: 2026-12-05
-- Status: accepted
+- Status: superseded by 0026
 - Decided by: author
 
 ## Context

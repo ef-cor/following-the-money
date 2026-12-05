@@ -1,7 +1,7 @@
 # 0015: The author reads the code, with the briefs as a guide
 
 - Date: 2026-12-05
-- Status: accepted
+- Status: superseded by 0027
 - Decided by: author
 
 ## Context

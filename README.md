@@ -2,7 +2,7 @@
 
 Case study for the course MPMD2.3 Emerging Technologies and AI.
 
-The project asks how global liquidity and six asset classes have grown since 2008, where that growth came from, and how the asset classes react to one another. Its product is a briefing, written by an LLM from the computed numbers, that explains what happened and why. It is built as an AI-first codebase: a coding agent does most of the implementation, steered by the instructions, knowledge and decision records kept in this repository. That way of working is the main thing the case study demonstrates.
+The project asks how global liquidity and six asset classes have grown since 2008, where that growth came from, and how the asset classes react to one another. At its heart is a model that predicts the flow of money between the asset classes from real-world conditions, such as the amount of liquidity and how it is distributed. A briefing written by an LLM from the computed numbers explains what happened and why. The project is built as an AI-first codebase: a coding agent does most of the implementation, steered by the instructions, knowledge and decision records kept in this repository. The case study shows that way of working as well.
 
 ## Where things are
 
@@ -21,7 +21,7 @@ The project asks how global liquidity and six asset classes have grown since 200
 
 ## Status
 
-Topic, starting date, asset classes and the central product are decided, and the agent tooling is set up. No analysis code yet.
+Topic, starting date and asset classes are decided, the prediction model is the heart of the project, and the agent tooling is set up. No analysis or model code yet.
 
 ## Running the checks
 
