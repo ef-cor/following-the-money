@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn · Following the money</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f8; --card: #ffffff; --text: #1c2230; --muted: #5f6878; --line: #dde1e8;
+    --accent: #2f5bd3; --accent-soft: #e8eefc;
+    --wait: #8a5a00; --wait-soft: #fbf0d9;
+    --ok: #1d6f46; --ok-soft: #e1f3e8;
+    --bad: #b3261e; --bad-soft: #fbe4e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121519; --card: #1b1f26; --text: #e6e9ef; --muted: #9aa3b2; --line: #2c323c;
+      --accent: #84a6ff; --accent-soft: #222b3f;
+      --wait: #f0b65e; --wait-soft: #33291a;
+      --ok: #6fd29e; --ok-soft: #1b2d24;
+      --bad: #ff8a80; --bad-soft: #3a1f1d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 18px 80px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 16px; margin: 28px 0 12px; display: flex; align-items: center; gap: 8px; }
+  nav a { color: var(--accent); font-size: 14px; }
+  .summary { color: var(--muted); margin-top: 4px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+  .count { font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+           border-radius: 999px; padding: 1px 8px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+          padding: 16px 18px; margin-bottom: 12px; }
+  .card.thinking { border-left: 4px solid var(--accent); }
+  .card.failed { border-left: 4px solid var(--bad); }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .card h3 { font-size: 15px; margin: 0 0 6px; }
+  .pill { font-size: 12px; font-weight: 600; white-space: nowrap; border-radius: 999px; padding: 2px 9px; }
+  .pill.thinking { background: var(--accent-soft); color: var(--accent); }
+  .pill.answered { background: var(--ok-soft); color: var(--ok); }
+  .pill.failed { background: var(--bad-soft); color: var(--bad); }
+  .when { color: var(--muted); font-size: 12px; }
+  .note-link { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .note-link a { color: var(--accent); cursor: pointer; }
+  .failure { margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: 14px;
+             background: var(--bad-soft); color: var(--bad); }
+
+  details.answer > summary, details.note > summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+  details.note { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+                 padding: 12px 18px; margin-bottom: 8px; }
+  details.note > summary { font-weight: 600; color: var(--text); font-size: 15px; }
+  details.note.flash { outline: 2px solid var(--accent); }
+  .body { margin-top: 8px; }
+  .body p { margin: 0 0 8px; }
+  .body ul { margin: 0 0 8px; padding-left: 20px; }
+  .body li.numbered { list-style: none; margin-left: -20px; }
+  .body h4 { font-size: 14px; margin: 14px 0 4px; }
+  .body pre { font-size: 12px; overflow-x: auto; background: var(--bg); padding: 8px; border-radius: 6px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--bg);
+         padding: 1px 4px; border-radius: 4px; }
+
+  textarea, input[type="search"] { width: 100%; border: 1px solid var(--line); border-radius: 8px;
+             padding: 8px 10px; font: inherit; font-size: 14px; background: var(--bg); color: var(--text); }
+  textarea { min-height: 70px; resize: vertical; }
+  textarea:focus, input:focus, .submit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .submit { font: inherit; font-size: 14px; font-weight: 600; background: var(--accent); color: #fff;
+            border: none; border-radius: 8px; padding: 7px 16px; cursor: pointer; }
+  .submit.quiet { background: none; color: var(--accent); border: 1px solid var(--line); }
+  .submit:disabled { opacity: 0.45; cursor: default; }
+  .error { color: var(--bad); font-size: 13px; }
+  .hit { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .hit:last-child { border-bottom: none; }
+  .hit .kind { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+  .hit mark { background: var(--wait-soft); color: inherit; }
+  .empty { color: var(--muted); font-size: 14px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text);
+           color: var(--bg); padding: 8px 16px; border-radius: 8px; font-size: 14px; opacity: 0;
+           transition: opacity 0.2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Learn</h1>
+      <div class="summary" id="summary">Loading…</div>
+    </div>
+    <nav><a href="/">← Attention list</a></nav>
+  </header>
+  <p class="hint">Ask the Pedagogue about any concept, tool or piece of code in the project. It reads the code,
+    the knowledge repo and the web, and answers in a minute or two. Each answer adds to a concept note, so the notes
+    below grow into your study guide for the Q&amp;A. Everything here stays on your computer (author/pedagogue.db).</p>
+
+  <div class="card">
+    <textarea id="question" placeholder="For example: why does the model use a ridge regression, and what happens if alpha changes?"></textarea>
+    <div class="actions">
+      <button class="submit" id="ask" type="button">Ask</button>
+      <span class="error" id="ask-error"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <input type="search" id="search" placeholder="Search the notes and earlier answers">
+    <div id="hits"></div>
+  </div>
+
+  <h2>Questions <span class="count" id="question-count">0</span></h2>
+  <div id="questions"></div>
+
+  <h2>Concept notes <span class="count" id="note-count">0</span></h2>
+  <div id="notes"></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="/common.js"></script>
+<script>
+const REFRESH_SECONDS = 4;
+let data = { questions: [], notes: [] };
+let lastText = "";
+const answerOpen = {};   // question id -> whether its answer is shown
+const noteOpen = {};     // note slug -> whether it is shown
+
+async function refresh(force) {
+  try {
+    const response = await fetch("/api/learn", { cache: "no-store" });
+    const text = await response.text();
+    if (!response.ok) throw new Error(JSON.parse(text).error);
+    if (text === lastText && !force) return;
+    lastText = text;
+    data = JSON.parse(text);
+    render();
+  } catch (error) {
+    document.getElementById("summary").textContent = "Cannot reach the server: " + error.message;
+  }
+}
+
+setInterval(() => { if (!typing()) refresh(false); }, REFRESH_SECONDS * 1000);
+
+document.getElementById("ask").addEventListener("click", async () => {
+  const box = document.getElementById("question");
+  const error = document.getElementById("ask-error");
+  const button = document.getElementById("ask");
+  button.disabled = true;
+  const [result, problem] = await post("/api/learn/ask", { question: box.value });
+  button.disabled = false;
+  if (problem) { error.textContent = problem; return; }
+  box.value = ""; error.textContent = "";
+  answerOpen[result.id] = true;
+  toast("Asked. The answer appears below in a minute or two.");
+  await refresh(true);
+});
+
+let searchTimer = null;
+document.getElementById("search").addEventListener("input", (event) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => search(event.target.value), 250);
+});
+
+async function search(text) {
+  const hits = document.getElementById("hits");
+  hits.innerHTML = "";
+  if (!text.trim()) return;
+  const response = await fetch("/api/learn/search?q=" + encodeURIComponent(text), { cache: "no-store" });
+  const results = await response.json();
+  if (!results.length) { hits.append(element("p", "empty", "Nothing found.")); return; }
+  for (const hit of results) {
+    const row = element("div", "hit");
+    row.append(element("span", "kind", hit.kind), element("strong", "", hit.title));
+    const snippet = element("div");
+    // The server marks matching words with [ and ]; show them highlighted.
+    snippet.innerHTML = escapeHtml(hit.snippet).replace(/\[([^\]]*)\]/g, "<mark>$1</mark>");
+    row.append(snippet);
+    row.style.cursor = "pointer";
+    row.addEventListener("click", () => hit.kind === "note" ? showNote(hit.ref) : showAnswer(Number(hit.ref)));
+    hits.append(row);
+  }
+}
+
+function render() {
+  const thinking = data.questions.filter((q) => q.status === "thinking").length;
+  document.getElementById("summary").textContent =
+    `${plural(data.questions.length, "question")} · ${plural(data.notes.length, "note")}` +
+    (thinking ? ` · ${thinking} being answered` : "") + ` · updated ${new Date().toLocaleTimeString()}`;
+  document.getElementById("question-count").textContent = data.questions.length;
+  document.getElementById("note-count").textContent = data.notes.length;
+
+  const questions = document.getElementById("questions");
+  questions.innerHTML = "";
+  if (!data.questions.length) questions.append(element("p", "empty", "No questions yet. Ask one above."));
+  data.questions.forEach((question, index) => questions.append(questionCard(question, index === 0)));
+
+  const notes = document.getElementById("notes");
+  notes.innerHTML = "";
+  if (!data.notes.length) notes.append(element("p", "empty", "Notes appear here as questions are answered."));
+  for (const note of data.notes) notes.append(noteCard(note));
+}
+
+function plural(count, word) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+const STATUS_LABELS = { thinking: "Thinking…", answered: "Answered", failed: "Failed" };
+
+function questionCard(question, newest) {
+  const card = element("article", "card " + question.status);
+  card.id = "question-" + question.id;
+  const head = element("div", "card-head");
+  head.append(element("h3", "", question.question),
+              element("span", "pill " + question.status, STATUS_LABELS[question.status]));
+  card.append(head, element("div", "when", "Asked " + question.asked_at));
+
+  if (question.status === "answered") {
+    const details = element("details", "answer");
+    details.open = question.id in answerOpen ? answerOpen[question.id] : newest;
+    details.addEventListener("toggle", () => { answerOpen[question.id] = details.open; });
+    details.append(element("summary", "", "Answer"), markdownBlock(question.answer));
+    card.append(details);
+    if (question.note_slug) {
+      const note = data.notes.find((n) => n.slug === question.note_slug);
+      const line = element("div", "note-link", "Added to the note ");
+      const link = element("a", "", note ? note.title : question.note_slug);
+      link.addEventListener("click", () => showNote(question.note_slug));
+      line.append(link);
+      card.append(line);
+    }
+  }
+  if (question.status === "failed") {
+    card.append(element("div", "failure", "The run failed: " + question.error));
+    const actions = element("div", "actions");
+    const retry = element("button", "submit quiet", "Ask again");
+    retry.type = "button";
+    const error = element("span", "error");
+    retry.addEventListener("click", async () => {
+      retry.disabled = true;
+      const [, problem] = await post("/api/learn/retry", { id: question.id });
+      if (problem) { error.textContent = problem; retry.disabled = false; return; }
+      await refresh(true);
+    });
+    actions.append(retry, error);
+    card.append(actions);
+  }
+  return card;
+}
+
+function noteCard(note) {
+  const details = element("details", "note");
+  details.id = "note-" + note.slug;
+  details.open = Boolean(noteOpen[note.slug]);
+  details.addEventListener("toggle", () => { noteOpen[note.slug] = details.open; });
+  const summary = element("summary", "", note.title);
+  summary.append(" ", element("span", "when", "updated " + note.updated_at));
+  details.append(summary, markdownBlock(note.body));
+  return details;
+}
+
+function showNote(slug) {
+  noteOpen[slug] = true;
+  render();
+  const node = document.getElementById("note-" + slug);
+  if (!node) return;
+  node.scrollIntoView({ behavior: "smooth", block: "start" });
+  node.classList.add("flash");
+  setTimeout(() => node.classList.remove("flash"), 1500);
+}
+
+function showAnswer(id) {
+  answerOpen[id] = true;
+  render();
+  const node = document.getElementById("question-" + id);
+  if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+refresh(true);
+</script>
+</body>
+</html>

@@ -40,12 +40,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, ClassVar
 
+import pedagogue
 import roles
 
 ROOT = Path(__file__).resolve().parent.parent
 DECISIONS = ROOT / "knowledge" / "decisions"
 ATTENTION = ROOT / "author" / "attention.json"
 PAGE = Path(__file__).resolve().parent / "attention_page.html"
+# Script helpers shared by this page and the Pedagogue's page, served at /common.js.
+COMMON_SCRIPT = Path(__file__).resolve().parent / "page_common.js"
 
 # An uncommon port, so the page rarely clashes with another local server.
 PORT = 8765
@@ -423,6 +426,7 @@ class Handler(BaseHTTPRequestHandler):
     """Answers the page's requests.
 
     GET  /            the page itself
+    GET  /common.js   the script helpers both pages use
     GET  /api/items   the items, answers and moves, as JSON
     POST /api/answer  an answer to a non-idea item: {"id", "choice", "text"}
     POST /api/idea    a new idea: {"title", "body"}
@@ -448,6 +452,8 @@ class Handler(BaseHTTPRequestHandler):
         path, _, query = self.path.partition("?")
         if path == "/":
             self.send(200, "text/html; charset=utf-8", PAGE.read_bytes())
+        elif path == "/common.js":
+            self.send(200, "text/javascript; charset=utf-8", COMMON_SCRIPT.read_bytes())
         elif path == "/api/items":
             self.send_json(200, load(self.attention_file, self.decisions_folder))
         elif path in self.extra_get:
@@ -545,14 +551,15 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     """Start the server, open the page in the browser, and run until Ctrl+C."""
     port = int(sys.argv[1]) if len(sys.argv) > 1 else PORT
-    stale = fail_stale_runs(ATTENTION)
+    stale = fail_stale_runs(ATTENTION) + pedagogue.fail_stale(pedagogue.DB)
     if stale:
         print(
             f"{stale} role run(s) were cut off when the server last stopped; they can be retried."
         )
+    pedagogue.install(Handler)
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}"
-    print(f"Attention list: {url}  (Ctrl+C to stop)")
+    print(f"Attention list: {url}   Pedagogue: {url}/learn   (Ctrl+C to stop)")
     webbrowser.open(url)
     try:
         server.serve_forever()

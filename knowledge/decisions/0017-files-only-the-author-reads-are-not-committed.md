@@ -40,4 +40,4 @@ This record was corrected after the independent review of the change and before 
 
 The author's reason under "Alternatives" was added on 2026-12-05, after the record was first committed, in answer to the attention list's request for it. At the same time the author confirmed the folder's name, `author/`. Whether anything under `knowledge/` should move into it was not answered.
 
-Updated on 2026-12-05: the statements about the briefs, the attention list and its test describe the files as they are after [0027](0027-no-briefs-one-walkthrough-at-the-end.md) and [0029](0029-the-attention-list-is-a-local-interactive-web-page.md).
+Updated on 2026-12-05: the statements about the briefs, the attention list and its test describe the files as they are after [0027](0027-no-briefs-one-walkthrough-at-the-end.md) and [0029](0029-the-attention-list-is-a-local-interactive-web-page.md). `author/` also holds the Pedagogue's questions, answers and notes, `author/pedagogue.db` ([0036](0036-work-moves-through-four-roles-and-the-author-routes-every-step.md)); they are one person's, and nothing needs them to run or test the project.
