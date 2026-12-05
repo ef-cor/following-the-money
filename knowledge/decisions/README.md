@@ -66,6 +66,7 @@ When a record names another, it links to it with a relative Markdown link: `[001
 | [0030](0030-records-are-corrected-when-superseded-or-out-of-date.md) | A record is corrected when it is superseded or its facts change; changes for browsing need no note | accepted |
 | [0031](0031-the-knowledge-repo-is-read-in-obsidian-with-a-live-index.md) | The knowledge repo is read in Obsidian, with front matter, links and a live index of the decisions | accepted |
 | [0032](0032-the-model-predicts-strong-asset-classes-and-flows-and-the-briefing-uses-it.md) | The model predicts which asset classes should do well and where the money should flow; the briefing uses its predictions | accepted |
+| [0033](0033-a-full-record-only-for-decisions-that-matter.md) | A full record only for decisions that matter; smaller choices get one line | proposed |
 
 ## Template
 
