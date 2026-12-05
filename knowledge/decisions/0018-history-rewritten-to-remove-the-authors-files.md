@@ -1,12 +1,16 @@
+---
+status: accepted
+date: 2026-12-05
+proposer: author
+topic: repository
+---
 # 0018: History rewritten to remove the author's files
 
-- Date: 2026-12-05
-- Status: accepted
 - Decided by: author
 
 ## Context
 
-Decision 0017 took the briefs and the attention list out of git from then on. They were still in the history: the second commit had added them and the third still contained them. The repository had no remote, so no one else had a copy of that history.
+Decision [0017](0017-files-only-the-author-reads-are-not-committed.md) took the briefs and the attention list out of git from then on. They were still in the history: the second commit had added them and the third still contained them. The repository had no remote, so no one else had a copy of that history.
 
 ## Decision
 
@@ -14,7 +18,7 @@ The second and third commits were replaced by copies that do not contain `knowle
 
 | | Before | After |
 |---|---|---|
-| Second commit | `859f976` "Record decisions 0010 to 0016, the first brief and the attention list" | `35367f7` "Record decisions 0010 to 0016" |
+| Second commit | `859f976` "Record decisions [0010](0010-python-with-uv-ruff-and-pytest.md) to [0016](0016-mypy-in-strict-mode-as-the-type-checker.md), the first brief and the attention list" | `35367f7` "Record decisions [0010](0010-python-with-uv-ruff-and-pytest.md) to [0016](0016-mypy-in-strict-mode-as-the-type-checker.md)" |
 | Third commit | `d011c18` "Add Python project, agent tooling and verification pipeline" | `5d02cc8`, same message |
 
 The first commit, `c270940`, is unchanged. The replaced commits keep their original author dates; their commit dates are the time of the rewrite.
@@ -22,7 +26,7 @@ The first commit, `c270940`, is unchanged. The replaced commits keep their origi
 ## Alternatives and why they were dropped
 
 - **Leave the history as it was.** Dropped by the author.
-- **Also fold the later changes into the old commits, so that the history looks as if the files had never existed and every commit passes its tests.** Dropped by Claude Code: it would make decisions 0017 and 0018 appear in commits made before they were taken. The history is meant to show what happened when.
+- **Also fold the later changes into the old commits, so that the history looks as if the files had never existed and every commit passes its tests.** Dropped by Claude Code: it would make decisions [0017](0017-files-only-the-author-reads-are-not-committed.md) and 0018 appear in commits made before they were taken. The history is meant to show what happened when.
 
 ## Consequences
 

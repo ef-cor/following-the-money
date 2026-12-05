@@ -18,3 +18,6 @@ Thumbs.db
 
 # What only the author reads: briefs and the attention list (decision 0017)
 /author/
+
+# Obsidian settings: personal, like author/ (decision 0031)
+.obsidian/

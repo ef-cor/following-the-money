@@ -1,12 +1,16 @@
+---
+status: accepted
+date: 2026-12-05
+proposer: author
+topic: repository
+---
 # 0017: Files written for the author to read are not committed
 
-- Date: 2026-12-05
-- Status: accepted
 - Decided by: author
 
 ## Context
 
-The second and third commits included the briefs and the attention list (decision 0013). The author asked why, and Claude Code gave its reasons: they are evidence for the course documentation, their history shows when something was flagged and resolved, the tests read them, and they would be handed in with the code. The author decided against it.
+The second and third commits included the briefs and the attention list (decision [0013](0013-verification-pipeline.md)). The author asked why, and Claude Code gave its reasons: they are evidence for the course documentation, their history shows when something was flagged and resolved, the tests read them, and they would be handed in with the code. The author decided against it.
 
 ## Decision
 
@@ -14,7 +18,7 @@ The files are divided into what the project needs to function and what the autho
 
 Two things about how this was carried out are Claude Code's choices, not the author's:
 
-- **A separate folder.** The two kinds of file are kept apart physically. The briefs and the attention list live in `author/` at the top of the repository, and that folder is listed in `.gitignore`.
+- **A separate folder.** The two kinds of file are kept apart physically. What is written for the author lives in `author/` at the top of the repository: the attention list, `author/attention.json` ([0029](0029-the-attention-list-is-a-local-interactive-web-page.md)), and at the end the walkthrough ([0027](0027-no-briefs-one-walkthrough-at-the-end.md)). The folder is listed in `.gitignore`.
 - **The test for which kind a file is.** A file belongs in `author/` if it is written for the author to read and the project still runs, passes its tests in continuous integration and can be handed in without it. The agent writes these files and one local test reads them, but nothing breaks when they are absent. By that test everything under `knowledge/` stays committed: the agent needs the project brief, the open questions and the decision records to know what has been decided; the course requires the sources and the AI usage log; the experiment log is the record behind any reported result.
 
 ## Alternatives and why they were dropped
@@ -24,14 +28,16 @@ Two things about how this was carried out are Claude Code's choices, not the aut
 
 ## Consequences
 
-- The briefs and the attention list have no history and no backup in git. If the folder is lost, they are gone.
-- A fresh copy of the repository, and continuous integration, do not have them. The two tests that check the attention list moved to `tests/test_author_notes.py` and are skipped when `author/` does not exist. On a machine without the folder, nothing checks the attention list.
-- The record of what each independent review found is in the briefs, so it is no longer part of what is handed in. Anything from it that the documentation needs has to be written into the documentation.
-- The template for briefs moved into the `brief` skill's folder, because the skill has to work on a fresh copy.
+- The files in `author/` have no history and no backup in git. If the folder is lost, they are gone.
+- A fresh copy of the repository, and continuous integration, do not have them. The test that checks the attention file, in `tests/test_attention_app.py`, is skipped when `author/` does not exist. On a machine without the folder, nothing checks it.
+- The record of what the first four independent reviews found was in the briefs, which the author deleted after [0027](0027-no-briefs-one-walkthrough-at-the-end.md), so it is not part of what is handed in.
+- The template for briefs moved into the `brief` skill's folder; [0027](0027-no-briefs-one-walkthrough-at-the-end.md) removed that skill.
 - Search tools that respect `.gitignore` skip `author/`. To search it, the folder has to be named.
-- When this was decided, the files were still in the second and third commits. Decision 0018 deals with that.
-- Decision 0013 names the old locations under `knowledge/`. It is an accepted record and is not rewritten; this record gives the current location.
+- When this was decided, the files were still in the second and third commits. Decision [0018](0018-history-rewritten-to-remove-the-authors-files.md) deals with that.
+- Decision [0013](0013-verification-pipeline.md) names the old locations under `knowledge/`. It is an accepted record and is not rewritten; this record gives the current location.
 
 This record was corrected after the independent review of the change and before it was first committed: the test in the second bullet above originally contradicted itself, and two statements under "Consequences" were inaccurate.
 
 The author's reason under "Alternatives" was added on 2026-12-05, after the record was first committed, in answer to the attention list's request for it. At the same time the author confirmed the folder's name, `author/`. Whether anything under `knowledge/` should move into it was not answered.
+
+Updated on 2026-12-05: the statements about the briefs, the attention list and its test describe the files as they are after [0027](0027-no-briefs-one-walkthrough-at-the-end.md) and [0029](0029-the-attention-list-is-a-local-interactive-web-page.md).

@@ -1,12 +1,16 @@
+---
+status: superseded by 0027
+date: 2026-12-05
+proposer: Claude Code
+topic: process
+---
 # 0013: The verification pipeline: brief, independent review, machine checks, attention list
 
-- Date: 2026-12-05
-- Status: superseded by 0027
-- Decided by: proposed by Claude Code; accepted by the author on 2026-12-05. At acceptance the author also decided to read the code (decision 0015), so the last paragraph of the decision was changed to say so, and stage 3 was reworded to say where each check runs.
+- Decided by: proposed by Claude Code; accepted by the author on 2026-12-05. At acceptance the author also decided to read the code (decision [0015](0015-the-author-reads-the-code-with-briefs-as-a-guide.md)), so the last paragraph of the decision was changed to say so, and stage 3 was reworded to say where each check runs.
 
 ## Context
 
-Decision 0012 says the author relies on briefs and independent verification in place of reading every line, and needs to know where their attention is required. This record proposes how that works in practice.
+Decision [0012](0012-briefs-and-independent-verification-not-line-by-line-reading.md) says the author relies on briefs and independent verification in place of reading every line, and needs to know where their attention is required. This record proposes how that works in practice.
 
 ## Decision
 
@@ -17,7 +21,7 @@ Every piece of work passes four stages before it counts as done.
 3. **Machine checks.** Tests, lint, strict type checking and checks on the shape of data when it is loaded. Lint and type checks run in the hook after every edit; all checks run in continuous integration. None of them depends on a model's judgement.
 4. **Attention list.** One file, `knowledge/attention.md`, lists everything that needs the author: proposed decisions waiting for an answer, reviewer findings the writing agent could not fix or disagreed with, claims nobody verified, and anything costly or hard to undo. An item leaves the list only when the author answers it. A test checks that every proposed decision is on the list.
 
-The author reads the attention list, the briefs and the code, using each brief as the guide to the code (decision 0015).
+The author reads the attention list, the briefs and the code, using each brief as the guide to the code (decision [0015](0015-the-author-reads-the-code-with-briefs-as-a-guide.md)).
 
 ## Alternatives and why they were dropped
 

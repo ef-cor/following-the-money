@@ -1,7 +1,11 @@
+---
+status: accepted
+date: 2026-12-05
+proposer: author
+topic: analysis
+---
 # 0006: The default starting date is 2008
 
-- Date: 2026-12-05
-- Status: accepted
 - Decided by: author
 
 ## Context
@@ -18,4 +22,4 @@ The default starting point is 2008, the start of large-scale central bank asset 
 
 ## Consequences
 
-- Every series used must reach back to 2008 or be marked as joining later. Bitcoin did not exist at the start of 2008, so it joins when reliable price data begins (see decision 0007).
+- Every series used must reach back to 2008 or be marked as joining later. Bitcoin did not exist at the start of 2008, so it joins when reliable price data begins (see decision [0007](0007-six-asset-classes.md)).

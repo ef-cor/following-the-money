@@ -1,7 +1,11 @@
+---
+status: accepted
+date: 2026-12-05
+proposer: author
+topic: project
+---
 # 0001: Topic is global liquidity and asset rotation, not daily stock forecasting
 
-- Date: 2026-12-05
-- Status: accepted
 - Decided by: author
 
 ## Context
@@ -15,7 +19,7 @@ The project tracks global liquidity and the value of the major asset classes fro
 ## Alternatives and why they were dropped
 
 - **Daily stock forecasting with paper trading (the original outline).** Dropped by the author as too complicated and less interesting. Claude Code's review added three practical problems: next-day returns are close to unpredictable, so the most likely result was a null; index closing times differ by time zone, which makes it easy to use information that was not yet available; and a few weeks of paper trades are too short a record to show anything.
-- **Liquidity as an input to a forecasting model.** Considered as a way to keep forecasting central. Dropped because the author wants the question simple and the effort spent on the way of working; prediction stays as an optional last step (decision 0002).
+- **Liquidity as an input to a forecasting model.** Considered as a way to keep forecasting central. Dropped because the author wants the question simple and the effort spent on the way of working; prediction stays as an optional last step (decision [0002](0002-ai-first-codebase-is-the-demonstration.md)).
 
 ## Consequences
 

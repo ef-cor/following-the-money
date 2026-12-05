@@ -1,7 +1,11 @@
+---
+status: superseded by 0026
+date: 2026-12-05
+proposer: author
+topic: project
+---
 # 0002: The AI-first codebase is the main demonstration; the predictive model is optional
 
-- Date: 2026-12-05
-- Status: superseded by 0026
 - Decided by: author
 
 ## Context
@@ -19,4 +23,4 @@ The main contribution of the case study is the way the codebase is built and run
 ## Consequences
 
 - The project still needs clear touchpoints with the lecture. With the model optional, the certain touchpoint is AI coding agents assessed with the Part 1 concepts. Whether that is enough should be confirmed with the lecturer (open question 8); an LLM component in the product would strengthen it (open question 5).
-- An AI-first workflow raises the risk of handing in code the author cannot explain. Decision 0005 addresses this.
+- An AI-first workflow raises the risk of handing in code the author cannot explain. Decision [0005](0005-explain-back-before-code-is-kept.md) addresses this.

@@ -2,14 +2,33 @@
 
 One short file per decision, numbered in order. The course documentation must give a reason for every non-obvious choice ("X instead of Y because Z"); these records are where those reasons are kept.
 
-A record is never rewritten after it is accepted. If a decision changes, write a new record and set the old one's status to `superseded by NNNN`. If a newer decision makes a statement in an older record untrue without replacing it, the older record is left alone and the difference goes on the author's attention list; the author decides what happens to it (decision 0021).
+The live index is [index.base](index.base): open it in Obsidian to see the records by status, topic and who proposed them ([0031](0031-the-knowledge-repo-is-read-in-obsidian-with-a-live-index.md)). The table below is the same list for GitHub, the agent and the tests.
 
-## Status values
+## Changing a record
 
-- `proposed`: suggested, not yet agreed by the author.
-- `accepted`: agreed by the author.
-- `rejected`: suggested and turned down by the author. The record is kept so the alternative and the reason stay on file.
-- `superseded by NNNN`: replaced by a later record.
+A change of direction is a new record; the old one's status becomes `superseded by NNNN`. When a newer decision makes a statement in an older record untrue, the older record is corrected and gets one line at the end, starting "Updated on YYYY-MM-DD:", that says what changed and why; a later correction adds to that line. Changes for browsing, such as links and front matter, need no note. What a record decided and the reasons given at the time are not rewritten ([0030](0030-records-are-corrected-when-superseded-or-out-of-date.md)).
+
+## Front matter
+
+Every record starts with these four properties, which the live index reads.
+
+- `status`:
+  - `proposed`: suggested, not yet agreed by the author.
+  - `accepted`: agreed by the author.
+  - `rejected`: suggested and turned down by the author. The record is kept so the alternative and the reason stay on file.
+  - `superseded by NNNN`: replaced by a later record.
+- `date`: the day of the decision, as YYYY-MM-DD.
+- `proposer`: whose idea it was, `author` or `Claude Code`. Only the author accepts or rejects.
+- `topic`:
+  - `project`: what the project is about and what it produces.
+  - `analysis`: the data, the methods and the model.
+  - `tools`: the language, libraries and development tools.
+  - `process`: how the work is done: agent tooling, checks, reviews, the attention list, the records themselves.
+  - `repository`: what is committed, the history, hosting and the submission.
+
+## Links
+
+When a record names another, it links to it with a relative Markdown link: `[0017](0017-files-only-the-author-reads-are-not-committed.md)`. No `[[wikilinks]]`: GitHub does not show them as links. A test checks that every link in `knowledge/` points at a file that exists.
 
 ## Index
 
@@ -35,7 +54,7 @@ A record is never rewritten after it is accepted. If a decision changes, write a
 | [0018](0018-history-rewritten-to-remove-the-authors-files.md) | History rewritten to remove the author's files | accepted |
 | [0019](0019-reviewers-run-on-claude-opus-5-5-at-extra-high-effort.md) | The reviewer subagents run on Claude Opus 5.5 at extra-high effort | accepted |
 | [0020](0020-the-repository-goes-on-github.md) | The repository goes on GitHub | accepted |
-| [0021](0021-out-of-date-statements-in-older-records-go-to-the-author.md) | When a newer decision makes an older record out of date, the author decides what happens to it | accepted |
+| [0021](0021-out-of-date-statements-in-older-records-go-to-the-author.md) | When a newer decision makes an older record out of date, the author decides what happens to it | superseded by 0030 |
 | [0022](0022-the-expose-goes-with-the-code-submission.md) | The exposé goes with the code submission | accepted |
 | [0023](0023-the-agent-commits-its-own-finished-work.md) | The agent commits its own finished work | accepted |
 | [0024](0024-the-project-keeps-the-name-following-the-money.md) | The project keeps the name "Following the money" | accepted |
@@ -44,19 +63,25 @@ A record is never rewritten after it is accepted. If a decision changes, write a
 | [0027](0027-no-briefs-one-walkthrough-at-the-end.md) | No briefs per piece of work; one walkthrough of the project at the end | accepted |
 | [0028](0028-reviews-run-on-results-and-once-at-the-end.md) | Without briefs, reviews run on results and once at the end | accepted |
 | [0029](0029-the-attention-list-is-a-local-interactive-web-page.md) | The attention list is a local, interactive web page | accepted |
+| [0030](0030-records-are-corrected-when-superseded-or-out-of-date.md) | A record is corrected when it is superseded or its facts change; changes for browsing need no note | accepted |
+| [0031](0031-the-knowledge-repo-is-read-in-obsidian-with-a-live-index.md) | The knowledge repo is read in Obsidian, with front matter, links and a live index of the decisions | accepted |
 
 ## Template
 
 ```markdown
+---
+status: proposed
+date: YYYY-MM-DD
+proposer: author | Claude Code
+topic: project | analysis | tools | process | repository
+---
 # NNNN: Title stating the decision
 
-- Date: YYYY-MM-DD
-- Status: proposed | accepted | rejected | superseded by NNNN
-- Decided by: author | proposed by Claude Code
+- Decided by: author | proposed by Claude Code; accepted or rejected by the author on YYYY-MM-DD
 
 ## Context
 
-What situation made a decision necessary.
+What situation made a decision necessary. Link every record named, like [0017](0017-files-only-the-author-reads-are-not-committed.md).
 
 ## Decision
 
@@ -64,7 +89,7 @@ What was chosen.
 
 ## Alternatives and why they were dropped
 
-Each alternative with the reason it lost.
+Each alternative with the reason it lost, and whose reason it is.
 
 ## Consequences
 

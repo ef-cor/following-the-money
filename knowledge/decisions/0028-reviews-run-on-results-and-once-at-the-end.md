@@ -1,12 +1,16 @@
+---
+status: accepted
+date: 2026-12-05
+proposer: Claude Code
+topic: process
+---
 # 0028: Without briefs, reviews run on results and once at the end
 
-- Date: 2026-12-05
-- Status: accepted
 - Decided by: proposed by Claude Code; accepted by the author on 2026-12-05
 
 ## Context
 
-Decision 0027 drops the brief for each piece of work. Until now the `code-reviewer` subagent reviewed each piece against its brief. The author did not say whether reviews continue. On Claude Opus 5.5 at extra-high effort (decision 0019), the last two reviews used about 97,000 and 137,000 tokens and took about 5 and 9 minutes. The four reviews so far each found 11 to 14 problems, among them real defects in code and tests.
+Decision [0027](0027-no-briefs-one-walkthrough-at-the-end.md) drops the brief for each piece of work. Until now the `code-reviewer` subagent reviewed each piece against its brief. The author did not say whether reviews continue. On Claude Opus 5.5 at extra-high effort (decision [0019](0019-reviewers-run-on-claude-opus-5-5-at-extra-high-effort.md)), the last two reviews used about 97,000 and 137,000 tokens and took about 5 and 9 minutes. The four reviews so far each found 11 to 14 problems, among them real defects in code and tests.
 
 ## Decision
 

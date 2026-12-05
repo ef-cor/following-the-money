@@ -1,7 +1,11 @@
+---
+status: accepted
+date: 2026-12-05
+proposer: author
+topic: process
+---
 # 0019: The reviewer subagents run on Claude Opus 5.5 at extra-high effort
 
-- Date: 2026-12-05
-- Status: accepted
 - Decided by: author, who chose the model and the effort. Applying it to both reviewer subagents, not only `code-reviewer`, is Claude Code's reading of the author's request; the author asked for the model to be fixed, so the exact version is pinned.
 
 ## Context
@@ -28,6 +32,8 @@ Both reviewer subagents run on Claude Opus 5.5 (`claude-opus-5-5`) at effort `xh
   - the environment variable `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, which makes Claude Code ignore the `model` line;
   - an installed mod whose `agent.spawn` hook sets a model.
 
-  The `brief` skill therefore says to pass neither a model nor an effort. The project's settings set none of the other three; a user's own environment or installed mods could.
+  `CLAUDE.md` therefore says to pass neither a model nor an effort. The project's settings set none of the other three; a user's own environment or installed mods could.
 - When Opus 5.5 is retired or replaced, the reviewers stay on it until the lines are changed. Changing them needs a new record.
 - Claude Code picks up an edited agent file within the running session; no restart is needed (same documentation page). `CLAUDE.md` is different: a subagent receives it as it was when the session started, so a change made during a session reaches the reviewer only when it reads the file from disk, as `code-reviewer`'s instructions tell it to.
+
+Updated on 2026-12-05: [0027](0027-no-briefs-one-walkthrough-at-the-end.md) removed the `brief` skill, so `CLAUDE.md` now carries the instruction.

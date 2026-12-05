@@ -10,7 +10,7 @@ The project asks how global liquidity and six asset classes have grown since 200
 |---|---|
 | `knowledge/project-brief.md` | The question, the approach and the known limits |
 | `knowledge/open-questions.md` | What is not decided yet |
-| `knowledge/decisions/` | One short record per decision, with the alternatives and why they were dropped |
+| `knowledge/decisions/` | One short record per decision, with the alternatives and why they were dropped. Opened in Obsidian, `index.base` is a live index of them |
 | `knowledge/ai-usage.md` | Which AI tool was used for what, and when |
 | `knowledge/sources.md` | Every external data set, model and library, with its licence |
 | `knowledge/experiments.md` | Each experiment, with the expectation written before the run |

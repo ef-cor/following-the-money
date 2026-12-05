@@ -17,12 +17,12 @@ Read `knowledge/project-brief.md` before starting any task. The course rules are
 
 Each of these has a skill that holds the steps. Use the skill; do not improvise the procedure.
 
-- A choice was made, accepted or rejected: `decision`. If the new record makes a statement in an older record untrue, leave the older record alone and put the difference on the attention list for the author to decide (decision 0021).
+- A choice was made, accepted or rejected: `decision`. If the new record makes an older one untrue, correct the older record yourself as the skill says; do not ask the author (decision 0030).
 - Something external is about to be used (data, model, library, borrowed code): `add-source`, before using it.
 - A run whose outcome will be reported as a finding: `experiment`. Write the expectation before running.
 - Reviews (decision 0028): before a result the case study will report is recorded, the `analysis-reviewer` subagent checks the code that produced it. The `code-reviewer` subagent runs once at the end, on the whole codebase, together with the walkthrough. The reviewers run on a fixed model and effort (decision 0019); do not pass a model or effort when starting them.
 - Something needs the author (a proposed decision, an unfixed finding, an unverified claim, uncommitted work, anything costly or hard to undo): add it as an item to `author/attention.json`, which the author reads on the attention page (decision 0029). Everything the author needs to look at goes there, even when it is also said in the chat. Never remove an item the author has not answered.
-- Committing: nothing in `author/` is ever committed (decision 0017). It holds what is written for the author to read: the attention list, the old briefs and, at the end, the walkthrough. The project must run, pass its tests in continuous integration and be ready to hand in without that folder, so anything those depend on lives elsewhere and is committed. Search tools skip `author/` because git ignores it; name the folder explicitly to search it.
+- Committing: nothing in `author/` is ever committed (decision 0017). It holds what is written for the author to read: the attention list and, at the end, the walkthrough. The project must run, pass its tests in continuous integration and be ready to hand in without that folder, so anything those depend on lives elsewhere and is committed. Search tools skip `author/` because git ignores it; name the folder explicitly to search it.
 - Before each commit, and at the end of a working session: `log-session`.
 
 ## Commands
@@ -39,10 +39,10 @@ Each of these has a skill that holds the steps. Use the skill; do not improvise 
 
 - `docs/` course material from the lecturer. Edits are blocked.
 - `knowledge/` what the project knows: project brief, open questions, decisions, sources, experiment log, AI usage log.
-- `author/` not committed, so it may be missing on a fresh copy. `author/attention.json` holds what needs the author; if it is missing, create it as `{"items": [], "answers": {}}`. `author/briefs/` holds the four briefs written before decision 0027.
+- `author/` not committed, so it may be missing on a fresh copy. `author/attention.json` holds what needs the author; if it is missing, create it as `{"items": [], "answers": {}}`.
 - `tools/attention_app.py` and `tools/attention_page.html` the attention page (decision 0029).
-- `knowledge/decisions/` one numbered record per decision. The README there is the index.
-- `tests/` tests. `test_knowledge.py` checks that the decision index matches the records. `test_attention_app.py` tests the attention page's server, and checks `author/attention.json` when it exists. `test_hooks.py` runs the hook scripts.
+- `knowledge/decisions/` one numbered record per decision, each with front matter (status, date, proposer, topic). The README there is the index and the template; `index.base` is the live index the author reads in Obsidian (decision 0031). Link between files with relative Markdown links, never `[[wikilinks]]`.
+- `tests/` tests. `test_knowledge.py` checks that the decision index matches the records, that every record's front matter is valid and that every link in `knowledge/` leads to a file. `test_attention_app.py` tests the attention page's server, and checks `author/attention.json` when it exists. `test_hooks.py` runs the hook scripts.
 - `.claude/` agent tooling: settings with hooks and permissions, skills, subagents. Decisions 0011, 0016, 0019, 0023 and 0027 say what each piece is for.
 - `.github/workflows/ci.yml` lint, format check, type check and tests on every push and pull request.
 

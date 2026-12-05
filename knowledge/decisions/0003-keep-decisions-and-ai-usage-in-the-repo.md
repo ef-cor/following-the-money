@@ -1,7 +1,11 @@
+---
+status: accepted
+date: 2026-12-05
+proposer: author
+topic: process
+---
 # 0003: Keep decision records and the AI usage log in the repo from the first day
 
-- Date: 2026-12-05
-- Status: accepted
 - Decided by: author
 
 ## Context

@@ -1,12 +1,16 @@
+---
+status: rejected
+date: 2026-12-05
+proposer: Claude Code
+topic: process
+---
 # 0004: Add AI tooling one piece at a time, each with a decision record
 
-- Date: 2026-12-05
-- Status: rejected
 - Decided by: proposed by Claude Code; rejected by the author on 2026-12-05
 
 ## Outcome
 
-Rejected. Decision 0009 records what was chosen.
+Rejected. Decision [0009](0009-scaffold-ai-tooling-up-front.md) records what was chosen.
 
 The author's reason: the project is an experiment and a study of how AI-first repositories are built. With all the scaffolding and tooling in place and visible from the start, each piece can be examined, reasoned about and judged on whether it makes sense. Adding pieces one at a time would hide that comparison.
 

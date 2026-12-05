@@ -1,12 +1,16 @@
+---
+status: superseded by 0015
+date: 2026-12-05
+proposer: author
+topic: process
+---
 # 0012: The author relies on briefs and independent verification, not on reading every line
 
-- Date: 2026-12-05
-- Status: superseded by 0015
 - Decided by: author
 
 ## Context
 
-A coding agent writes all the code in this project, and the amount already written exceeds what one person can read carefully. Decision 0005 proposed that the author explain each module back before it is kept. The author rejected it.
+A coding agent writes all the code in this project, and the amount already written exceeds what one person can read carefully. Decision [0005](0005-explain-back-before-code-is-kept.md) proposed that the author explain each module back before it is kept. The author rejected it.
 
 ## Decision
 
@@ -20,7 +24,7 @@ Building this pipeline is one of the author's main interests in the project.
 
 ## Alternatives and why they were dropped
 
-- **Explain-back before code is kept (decision 0005).** Rejected by the author: reading cannot keep up with the amount of code an agent produces, and the author's attention is better spent on decisions than on lines.
+- **Explain-back before code is kept (decision [0005](0005-explain-back-before-code-is-kept.md)).** Rejected by the author: reading cannot keep up with the amount of code an agent produces, and the author's attention is better spent on decisions than on lines.
 - **Read everything once at the end.** Dropped for the same reason, only later.
 - **Rely on the writing agent's own account of its work.** Not acceptable under this decision, which asks for a second agent to check the work. Claude Code adds: the agent that wrote the code describes what it intended, so its account cannot reveal where the code differs from the intention.
 

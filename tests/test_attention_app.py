@@ -23,7 +23,8 @@ OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 def write_record(folder: Path, name: str, status: str) -> None:
     """Write a minimal decision record with the given status."""
     folder.mkdir(parents=True, exist_ok=True)
-    text = f"# {name[:4]}: A title\n\n- Date: 2026-12-05\n- Status: {status}\n\n## Decision\n\nDo it.\n"
+    front = f"---\nstatus: {status}\ndate: 2026-12-05\nproposer: author\ntopic: process\n---\n"
+    text = f"{front}# {name[:4]}: A title\n\n- Decided by: author\n\n## Decision\n\nDo it.\n"
     (folder / name).write_text(text, encoding="utf-8")
 
 
@@ -45,6 +46,7 @@ def test_only_proposed_records_are_waiting(files: tuple[Path, Path]) -> None:
     waiting = attention_app.proposed_decisions(decisions)
     assert [item["id"] for item in waiting] == ["decision-0002"]
     assert waiting[0]["title"] == "0002: A title"
+    assert waiting[0]["body"].startswith("# 0002"), "the page shows the record without front matter"
 
 
 def test_an_answer_is_saved_as_not_yet_handled(files: tuple[Path, Path]) -> None:

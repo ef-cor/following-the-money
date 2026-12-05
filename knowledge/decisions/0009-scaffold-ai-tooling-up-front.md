@@ -1,12 +1,16 @@
+---
+status: accepted
+date: 2026-12-05
+proposer: author
+topic: process
+---
 # 0009: Scaffold the AI tooling up front
 
-- Date: 2026-12-05
-- Status: accepted
 - Decided by: author
 
 ## Context
 
-Decision 0004 proposed adding hooks, skills, subagents and automated checks one at a time as the work needed them. The author rejected it.
+Decision [0004](0004-add-ai-tooling-one-piece-at-a-time.md) proposed adding hooks, skills, subagents and automated checks one at a time as the work needed them. The author rejected it.
 
 ## Decision
 
@@ -14,7 +18,7 @@ The agent tooling is set up at the start of the project, before the analysis cod
 
 ## Alternatives and why they were dropped
 
-- **One piece at a time (decision 0004).** Rejected by the author. The tooling is the main demonstration of the case study (decision 0002), so it should exist and be in use from the first line of analysis code, not arrive piecemeal.
+- **One piece at a time (decision [0004](0004-add-ai-tooling-one-piece-at-a-time.md)).** Rejected by the author. The tooling is the main demonstration of the case study (decision [0002](0002-ai-first-codebase-is-the-demonstration.md)), so it should exist and be in use from the first line of analysis code, not arrive piecemeal.
 
 ## Consequences
 

@@ -1,7 +1,11 @@
+---
+status: accepted
+date: 2026-12-05
+proposer: author
+topic: repository
+---
 # 0020: The repository goes on GitHub
 
-- Date: 2026-12-05
-- Status: accepted
 - Decided by: author
 
 ## Context
@@ -20,6 +24,8 @@ The repository is pushed to GitHub. The author sends the exposé to the lecturer
 ## Consequences
 
 - Continuous integration runs for the first time on the first push. Until it has passed there, it stays under "Not verified" on the attention list.
-- `author/` is not pushed (decision 0017), so the briefs and the attention list still have no copy off this machine.
+- `author/` is not pushed (decision [0017](0017-files-only-the-author-reads-are-not-committed.md)), so the attention list still has no copy off this machine.
 - Whether the repository is public or private is not decided. The lecturer has to be able to open the link.
-- The history was rewritten before the first push (decision 0018), so the replaced commits are not pushed.
+- The history was rewritten before the first push (decision [0018](0018-history-rewritten-to-remove-the-authors-files.md)), so the replaced commits are not pushed.
+
+Updated on 2026-12-05: there are no briefs any more ([0027](0027-no-briefs-one-walkthrough-at-the-end.md)).

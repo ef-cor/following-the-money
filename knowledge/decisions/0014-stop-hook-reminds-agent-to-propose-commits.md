@@ -1,12 +1,16 @@
+---
+status: superseded by 0023
+date: 2026-12-05
+proposer: Claude Code
+topic: process
+---
 # 0014: A Stop hook reminds the agent to propose commits
 
-- Date: 2026-12-05
-- Status: superseded by 0023
 - Decided by: proposed by Claude Code; the author asked for the hook on 2026-12-05, the details below are Claude Code's. Accepted by the author on 2026-12-05.
 
 ## Context
 
-Work piles up uncommitted: hours after the first commit, every file written since is still outside git. The git history is part of the evidence for the course. It shows what changed when, including when a method changed relative to when a result was seen ("honest results" in `CLAUDE.md`). A history with long gaps loses that. Remembering to commit is exactly the kind of rule an agent or a person forgets in a long session (decision 0011).
+Work piles up uncommitted: hours after the first commit, every file written since is still outside git. The git history is part of the evidence for the course. It shows what changed when, including when a method changed relative to when a result was seen ("honest results" in `CLAUDE.md`). A history with long gaps loses that. Remembering to commit is exactly the kind of rule an agent or a person forgets in a long session (decision [0011](0011-initial-agent-tooling.md)).
 
 ## Decision
 
@@ -20,7 +24,7 @@ The two limits (60 and 30 minutes) are Claude Code's guesses, not measured. Chan
 - **Jujutsu (`jj`), which records every change as a commit automatically.** Dropped by Claude Code: a new version control tool to learn and explain, for a problem a short hook solves.
 - **Let the hook commit by itself.** Dropped by Claude Code: committing is an action the author should approve, and grouping and describing changes is part of being able to explain them.
 - **Remind whenever there are uncommitted changes, without a time limit.** Dropped by Claude Code: almost every turn leaves changes, so the reminder would come after every turn and be ignored.
-- **A rule in `CLAUDE.md` only.** Dropped because an instruction can be forgotten in a long session, while a hook always runs (the same reason as in decision 0011).
+- **A rule in `CLAUDE.md` only.** Dropped because an instruction can be forgotten in a long session, while a hook always runs (the same reason as in decision [0011](0011-initial-agent-tooling.md)).
 
 ## Consequences
 

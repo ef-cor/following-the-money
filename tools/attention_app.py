@@ -48,8 +48,11 @@ KINDS = ("decision", "action", "later", "older-record", "not-verified")
 # The options offered for every proposed decision.
 DECISION_OPTIONS = ["Accept", "Accept with changes", "Reject"]
 
-# A record is waiting for the author when it has exactly this line.
-PROPOSED = re.compile(r"^- Status: proposed$", re.MULTILINE)
+# A record's front matter: the block between the first two "---" lines (decision 0031).
+FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+
+# A record is waiting for the author when its front matter has exactly this line.
+PROPOSED = re.compile(r"^status: proposed$", re.MULTILINE)
 
 
 def read_attention(attention_file: Path) -> dict[str, Any]:
@@ -76,19 +79,22 @@ def write_attention(data: dict[str, Any], attention_file: Path) -> None:
 def proposed_decisions(decisions_folder: Path) -> list[dict[str, Any]]:
     """Return one item for each decision record whose status is `proposed`.
 
-    The item's body is the whole record, so the page can show it in full.
+    The item's body is the record without its front matter, so the page shows the
+    record in full from its title down. A file without front matter is skipped.
     """
     items = []
     for record in sorted(decisions_folder.glob("[0-9][0-9][0-9][0-9]-*.md")):
         text = record.read_text(encoding="utf-8")
-        if not PROPOSED.search(text):
+        front = FRONT_MATTER.match(text)
+        if not front or not PROPOSED.search(front.group(1)):
             continue
+        body = text[front.end() :]
         items.append(
             {
                 "id": f"decision-{record.name[:4]}",
                 "kind": "decision",
-                "title": text.splitlines()[0].removeprefix("# "),
-                "body": text,
+                "title": body.splitlines()[0].removeprefix("# "),
+                "body": body,
                 "options": DECISION_OPTIONS,
                 "done": False,
             }

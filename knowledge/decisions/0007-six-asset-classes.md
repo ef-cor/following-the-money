@@ -1,7 +1,11 @@
+---
+status: accepted
+date: 2026-12-05
+proposer: author
+topic: analysis
+---
 # 0007: Six asset classes are tracked
 
-- Date: 2026-12-05
-- Status: accepted
 - Decided by: author
 
 ## Context
