@@ -15,13 +15,20 @@ HOOKS = PROJECT / ".claude" / "hooks"
 
 
 def run_hook(
-    script: str, payload: dict[str, object], project: Path
+    script: str, payload: dict[str, object], project: Path, role: str = ""
 ) -> subprocess.CompletedProcess[str]:
-    """Run one hook script with the given JSON on standard input."""
+    """Run one hook script with the given JSON on standard input.
+
+    With a role, FM_ROLE is set, as in a run the attention page starts (tools/roles.py).
+    """
+    env = {name: value for name, value in os.environ.items() if name != "FM_ROLE"}
+    env["CLAUDE_PROJECT_DIR"] = str(project)
+    if role:
+        env["FM_ROLE"] = role
     return subprocess.run(
         [sys.executable, str(HOOKS / script)],
         input=json.dumps(payload),
-        env={**os.environ, "CLAUDE_PROJECT_DIR": str(project)},
+        env=env,
         check=False,
         capture_output=True,
         text=True,
@@ -142,3 +149,22 @@ def test_answers_hook_is_silent_once_answers_are_handled(tmp_path: Path) -> None
 def test_answers_hook_is_silent_without_an_attention_file(tmp_path: Path) -> None:
     result = run_hook("new_answers.py", {"prompt": "hi"}, tmp_path)
     assert (result.returncode, result.stdout) == (0, "")
+
+
+def test_hooks_stay_silent_in_a_role_run(tmp_path: Path) -> None:
+    # A role run started by the attention page sets FM_ROLE (tools/roles.py). Each
+    # hook below would speak without it, as the tests above show.
+    write_answers(tmp_path, {"push": {"choice": "Push now", "text": "", "handled": False}})
+    answers = run_hook("new_answers.py", {"prompt": "hi"}, tmp_path, role="architect")
+    assert (answers.returncode, answers.stdout) == (0, "")
+
+    (tmp_path / "repo").mkdir()
+    repo = repo_with_old_commit(tmp_path / "repo")
+    (repo / "b.txt").write_text("b\n", encoding="utf-8")
+    assert run_hook("remind_commit.py", {}, repo, role="marquee").returncode == 0
+
+    code = tmp_path / "ugly.py"
+    code.write_text("x = [1,2]\n", encoding="utf-8")
+    edit: dict[str, object] = {"tool_input": {"file_path": str(code)}}
+    assert run_hook("format_python.py", edit, PROJECT, role="pedagogue").returncode == 0
+    assert code.read_text(encoding="utf-8") == "x = [1,2]\n", "the format hook did nothing"

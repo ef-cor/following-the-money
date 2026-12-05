@@ -18,7 +18,7 @@ PLAIN_STATUSES = {"proposed", "accepted", "rejected"}
 SUPERSEDED = re.compile(r"superseded by (\d{4})")
 
 # The allowed values of the other front matter properties, as the decisions README lists them.
-PROPOSERS = {"author", "Claude Code"}
+PROPOSERS = {"author", "architect", "Claude Code"}
 TOPICS = {"project", "analysis", "tools", "process", "repository"}
 
 # The front matter block at the very top of a record: "---", lines of "key: value", "---".

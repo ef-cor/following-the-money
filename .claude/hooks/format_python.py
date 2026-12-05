@@ -13,7 +13,9 @@ import sys
 edit = json.load(sys.stdin)
 path = edit.get("tool_input", {}).get("file_path", "")
 
-if not path.endswith(".py"):
+# The attention page sets FM_ROLE when it starts a role (tools/roles.py, decision
+# 0036). Roles have no tools that edit files, so this only guards against a mistake.
+if os.environ.get("FM_ROLE") or not path.endswith(".py"):
     sys.exit(0)
 
 # mypy reads its settings from pyproject.toml in the folder it runs in, so run

@@ -14,6 +14,12 @@ from pathlib import Path
 
 sys.stdin.read()  # Claude Code sends the message as JSON; this hook does not need it.
 
+# The attention page sets FM_ROLE when it starts the Architect, the Marquee or the
+# Pedagogue (tools/roles.py, decision 0036). Those runs must not receive the
+# author's answers, which are meant for the Builder.
+if os.environ.get("FM_ROLE"):
+    sys.exit(0)
+
 project = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
 attention = project / "author" / "attention.json"
 if not attention.exists():

@@ -23,6 +23,11 @@ REMINDER_GAP = 30 * 60  # seconds that must pass between two reminders
 
 stop = json.load(sys.stdin)
 
+# The attention page sets FM_ROLE when it starts a role (tools/roles.py, decision
+# 0036). A role only reads and answers, so a reminder to commit is not for it.
+if os.environ.get("FM_ROLE"):
+    sys.exit(0)
+
 # True when the agent is already carrying on because of this hook. Stopping must
 # then be allowed, or the agent and the hook would loop forever.
 if stop.get("stop_hook_active"):

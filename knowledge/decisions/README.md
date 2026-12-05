@@ -18,7 +18,7 @@ Every record starts with these four properties, which the live index reads.
   - `rejected`: suggested and turned down by the author. The record is kept so the alternative and the reason stay on file.
   - `superseded by NNNN`: replaced by a later record.
 - `date`: the day of the decision, as YYYY-MM-DD.
-- `proposer`: whose idea it was, `author` or `Claude Code`. Only the author accepts or rejects.
+- `proposer`: whose idea it was: `author`, `architect` (from the Architect's plan, [0036](0036-work-moves-through-four-roles-and-the-author-routes-every-step.md)) or `Claude Code`. Only the author accepts or rejects.
 - `topic`:
   - `project`: what the project is about and what it produces.
   - `analysis`: the data, the methods and the model.
@@ -69,6 +69,8 @@ When a record names another, it links to it with a relative Markdown link: `[001
 | [0033](0033-a-full-record-only-for-decisions-that-matter.md) | A full record only for decisions that matter; smaller choices get one line | proposed |
 | [0034](0034-free-monthly-data-for-the-assets-and-liquidity-not-committed.md) | Free monthly series for the six asset classes and for liquidity, downloaded on demand and not committed | proposed |
 | [0035](0035-the-core-model-ridge-per-asset-on-trend-and-liquidity-tested-walk-forward.md) | The core model: a ridge regression per asset class on trend and liquidity, tested month by month against simple baselines | proposed |
+| [0036](0036-work-moves-through-four-roles-and-the-author-routes-every-step.md) | Work moves through four roles (author, Architect, Marquee, Pedagogue), and the author routes every step | accepted |
+| [0037](0037-the-page-runs-the-roles-as-headless-claude-code.md) | The attention page runs the roles as Claude Code without a chat window | proposed |
 
 ## Template
 
@@ -76,7 +78,7 @@ When a record names another, it links to it with a relative Markdown link: `[001
 ---
 status: proposed
 date: YYYY-MM-DD
-proposer: author | Claude Code
+proposer: author | architect | Claude Code
 topic: project | analysis | tools | process | repository
 ---
 # NNNN: Title stating the decision
