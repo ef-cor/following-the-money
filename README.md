@@ -17,8 +17,8 @@ The project asks how global liquidity and six asset classes have grown since 200
 | `CLAUDE.md` | Standing instructions for the coding agent |
 | `following_money/` | The core model: data, inputs, the ridge regression, the month-by-month test and its measures |
 | `results/` | The model's outputs: the measures of experiment E001 and the latest prediction |
-| `tools/` | The attention page: a local web page where the author answers the agent's questions and decisions |
-| `.claude/` | Agent tooling: hooks, permissions, skills and two reviewer subagents |
+| `tools/` | The attention page, where the author moves ideas through the Architect and the Marquee and answers the agent; the Pedagogue's page; the runner that starts the roles |
+| `.claude/` | Agent tooling: hooks, permissions, skills, two reviewer subagents and the three role agents (Architect, Marquee, Pedagogue) |
 | `tests/` | Tests, including checks that the knowledge repo is consistent |
 | `docs/` | Course material: the assessment brief and the original project outline |
 
@@ -34,15 +34,28 @@ uv run python -m following_money.run
 
 The first run downloads the data (decision 0034) into `data/raw/`, which is not committed. It prints the measures of experiment E001 and writes them, with the latest prediction, to `results/`.
 
-## The attention page
+## The attention page and the four roles
 
-Everything the coding agent needs from the author (proposed decisions, questions, gaps) is on a local web page. Start it with
+Work moves through four roles (decision 0036):
+
+- the **author**, a person, decides what is built;
+- the **Architect** plans what it is built with;
+- the **Marquee** looks for the plan's faults;
+- the **Pedagogue** answers the author's questions.
+
+The coding agent, the Builder, builds only what the author has given the go-ahead. Everything happens on a local web page. Start it with
 
 ```
 uv run python tools/attention_app.py
 ```
 
-It opens http://127.0.0.1:8765. Pick an option or write an answer and press Send; the agent sees it with the next message. Each person's list is kept in their own `author/attention.json`, which is not committed.
+It opens http://127.0.0.1:8765.
+
+- **Ideas.** Write an idea there, then send it to the Architect, to the Marquee, or ahead to be built. The Architect and the Marquee are Claude Code agents, which the page runs in the background (decision 0037); their answers appear on the page.
+- **Answers to the agent.** Answer its other questions and proposed decisions by picking an option or writing an answer; the agent sees them with your next message.
+- **The Pedagogue** is at http://127.0.0.1:8765/learn.
+
+Each person's list and questions are kept in their own `author/` folder, which is not committed.
 
 ## Running the checks
 
