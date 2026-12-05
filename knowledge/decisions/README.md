@@ -42,7 +42,7 @@ A record is never rewritten after it is accepted. If a decision changes, write a
 | [0025](0025-answer-lines-in-the-attention-list-now-a-web-page-later.md) | The attention list gets answer lines now; a web page for it waits until after the submission | rejected |
 | [0026](0026-a-model-that-predicts-the-flow-of-money-is-at-the-heart.md) | A model that predicts the flow of money is at the heart of the project | accepted |
 | [0027](0027-no-briefs-one-walkthrough-at-the-end.md) | No briefs per piece of work; one walkthrough of the project at the end | accepted |
-| [0028](0028-reviews-run-on-results-and-once-at-the-end.md) | Without briefs, reviews run on results and once at the end | proposed |
+| [0028](0028-reviews-run-on-results-and-once-at-the-end.md) | Without briefs, reviews run on results and once at the end | accepted |
 | [0029](0029-the-attention-list-is-a-local-interactive-web-page.md) | The attention list is a local, interactive web page | accepted |
 
 ## Template

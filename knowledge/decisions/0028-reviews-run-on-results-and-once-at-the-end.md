@@ -1,8 +1,8 @@
 # 0028: Without briefs, reviews run on results and once at the end
 
 - Date: 2026-12-05
-- Status: proposed
-- Decided by: proposed by Claude Code
+- Status: accepted
+- Decided by: proposed by Claude Code; accepted by the author on 2026-12-05
 
 ## Context
 
