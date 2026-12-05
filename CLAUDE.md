@@ -30,6 +30,7 @@ Each of these has a skill that holds the steps. Use the skill; do not improvise 
 - `uv run pytest -q` runs the tests.
 - `uv run ruff check .` and `uv run ruff format .` lint and format. `uv run mypy` checks types in strict mode, so every function needs type annotations. A hook already runs all three on every Python file you edit, and reports back what it could not fix. It fixes formatting and simple lint faults silently. It never deletes an unused import; it reports it, so remove the import yourself if it is not needed.
 - `uv add <package>` adds a dependency; register it with `add-source` first.
+- `uv run python -m following_money.run` runs the core model's experiment E001 (decision 0035) and writes `results/`. It downloads the data into `data/raw/` the first time; add `--refresh` to download it again.
 - `uv run python tools/attention_app.py` starts the attention page at http://127.0.0.1:8765 and opens it in the browser. The author runs it; you only edit `author/attention.json`.
   - An item under `"items"` looks like `{"id": "short-slug", "kind": "action", "title": "...", "body": "Markdown", "options": ["...", "..."], "done": false}`. The kind is `action` (needed now), `later`, `older-record` or `not-verified`. Options are optional; the author can always write a comment. Proposed decisions appear on the page by themselves; do not add them.
   - The author's answers are under `"answers"`, keyed by item id; a decision's id is `decision-NNNN`. A hook passes on new ones with each message from the author. After acting on one, set its `"handled"` to true and add a short `"reply"` saying what you did. Set the item's `"done"` to true when nothing more is needed; if something is still open, leave it false and ask in the reply.
@@ -41,17 +42,19 @@ Each of these has a skill that holds the steps. Use the skill; do not improvise 
 - `knowledge/` what the project knows: project brief, open questions, decisions, sources, experiment log, AI usage log.
 - `author/` not committed, so it may be missing on a fresh copy. `author/attention.json` holds what needs the author; if it is missing, create it as `{"items": [], "answers": {}}`.
 - `tools/attention_app.py` and `tools/attention_page.html` the attention page (decision 0029).
+- `following_money/` the core model: `sources.py` downloads and reads the data (decision 0034), `dataset.py` builds monthly returns and liquidity, `model.py` holds the inputs, the ridge regression and the month-by-month test, `evaluate.py` the measures, `run.py` runs E001.
+- `data/raw/` downloaded data, not committed (third-party terms). `results/` the model's outputs and measures, committed; no downloaded values are written there.
 - `knowledge/decisions/` one numbered record per decision, each with front matter (status, date, proposer, topic). The README there is the index and the template; `index.base` is the live index the author reads in Obsidian (decision 0031). Link between files with relative Markdown links, never `[[wikilinks]]`.
-- `tests/` tests. `test_knowledge.py` checks that the decision index matches the records, that every record's front matter is valid and that every link in `knowledge/` leads to a file. `test_attention_app.py` tests the attention page's server, and checks `author/attention.json` when it exists. `test_hooks.py` runs the hook scripts.
+- `tests/` tests. `test_knowledge.py` checks that the decision index matches the records, that every record's front matter is valid and that every link in `knowledge/` leads to a file. `test_attention_app.py` tests the attention page's server, and checks `author/attention.json` when it exists. `test_hooks.py` runs the hook scripts. `test_model.py` tests the core model on made-up data, including that a prediction never uses data published after it was made.
 - `.claude/` agent tooling: settings with hooks and permissions, skills, subagents. Decisions 0011, 0016, 0019, 0023 and 0027 say what each piece is for.
 - `.github/workflows/ci.yml` lint, format check, type check and tests on every push and pull request.
 
 ## Current state
 
-As of 2026-12-05: the knowledge repo and the agent tooling are in place and committed, and the repository's remote is https://github.com/ef-cor/following-the-money (not pushed yet). There is no analysis or model code yet. The submission is a few days away.
+As of 2026-12-05: the knowledge repo and the agent tooling are in place, and the repository's remote is https://github.com/ef-cor/following-the-money (not pushed yet). The core model is built (`following_money/`, decisions 0034 and 0035, both proposed) and experiment E001 has run; its result is in `knowledge/experiments.md`. The submission is a few days away.
 
 At the start of a session, read `knowledge/project-brief.md`, `knowledge/open-questions.md` and, if it exists, `author/attention.json`.
 
-Next piece of work: the data dictionary. For liquidity and for each of the six asset classes, find which free data series exist and how far back each goes, and register every one with the `add-source` skill. This prepares open questions 2 and 3, and the inputs for the model (open question 12).
+Next pieces of work: the briefing writer, which reads `results/latest_prediction.json` with the computed numbers (decision 0032); the snapshot and growth figures of the project brief's steps 1 to 3; and the walkthrough at the end (decision 0027).
 
 Open questions are in `knowledge/open-questions.md`; move a question out of that file and into a decision record when it is settled. Only the author settles them. If a task depends on an open question, propose an answer as a decision record with status `proposed` and ask; do not build on your own answer.

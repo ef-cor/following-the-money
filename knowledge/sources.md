@@ -4,10 +4,22 @@ Everything used in this project that was not created in it, with its licence. Th
 
 ## Data
 
-None yet.
+The series chosen in [0034](decisions/0034-free-monthly-data-for-the-assets-and-liquidity-not-committed.md). They are downloaded into `data/raw/` when the model runs, and that folder is not committed. First dates were read from the downloaded files and terms from each provider's page, on 2026-12-05. The publication delays are the usual ones from memory, not read from a release calendar, so each is marked "not confirmed".
 
 | Name | Provider | Identifier | Frequency | First date | Publication delay | Licence or terms | URL | Checked on |
 |---|---|---|---|---|---|---|---|---|
+| Federal Reserve total assets | Board of Governors of the Federal Reserve System, via FRED | `WALCL` | weekly (Wednesday) | 2002-12-18 | about 1 day (not confirmed) | Public domain (FRED's note for the series) | https://fred.stlouisfed.org/series/WALCL | 2026-12-05 |
+| ECB total assets | European Central Bank, via FRED | `ECBASSETSW` | weekly | 1999-01-01 | a few days (not confirmed) | Copyrighted, use with citation (FRED's note) | https://fred.stlouisfed.org/series/ECBASSETSW | 2026-12-05 |
+| Bank of Japan total assets | Bank of Japan, via FRED | `JPNASSETS` | monthly | 1998-04-01 | days to weeks (not confirmed) | Copyrighted, use with citation (FRED's note) | https://fred.stlouisfed.org/series/JPNASSETS | 2026-12-05 |
+| US dollar per euro | Federal Reserve (H.10), via FRED | `DEXUSEU` | daily | 1999-01-04 | up to a week (not confirmed) | Public domain (FRED's note) | https://fred.stlouisfed.org/series/DEXUSEU | 2026-12-05 |
+| Japanese yen per US dollar | Federal Reserve (H.10), via FRED | `DEXJPUS` | daily | 1971-01-04 | up to a week (not confirmed) | Public domain (FRED's note) | https://fred.stlouisfed.org/series/DEXJPUS | 2026-12-05 |
+| US money stock M2 | Federal Reserve (H.6), via FRED | `M2SL` | monthly | 1959-01 | about 3 to 4 weeks (not confirmed) | Public domain (FRED's note) | https://fred.stlouisfed.org/series/M2SL | 2026-12-05 |
+| Federal funds effective rate, monthly average | Federal Reserve, via FRED | `FEDFUNDS` | monthly | 1954-07 | about 1 day (not confirmed) | Public domain (FRED's note) | https://fred.stlouisfed.org/series/FEDFUNDS | 2026-12-05 |
+| 10-year US Treasury yield, constant maturity | Federal Reserve (H.15), via FRED | `DGS10` | daily | 1962-01-02 | about 1 day (not confirmed) | Public domain (FRED's note) | https://fred.stlouisfed.org/series/DGS10 | 2026-12-05 |
+| Bitcoin price in US dollars | Coinbase, via FRED | `CBBTCUSD` | daily | 2014-12-01. Joins the analysis after 2008, in 2015 | about 1 day (not confirmed) | Copyrighted, use with citation (FRED's note) | https://fred.stlouisfed.org/series/CBBTCUSD | 2026-12-05 |
+| US house price index, purchase-only, seasonally adjusted | Federal Housing Finance Agency, via FRED | `HPIPONM226S` | monthly | 1991-01 | about 2 months (not confirmed) | Public domain (FRED's note) | https://fred.stlouisfed.org/series/HPIPONM226S | 2026-12-05 |
+| Developed-markets factors: market excess return and risk-free rate | Kenneth R. French Data Library (Fama and French) | `Developed_3_Factors_CSV.zip`, columns `Mkt-RF` and `RF` | monthly | 1990-07 | about 1 to 2 months; the file read on 2026-12-05 ended in 2026-10 | Not confirmed: a free download, but the library states no terms for its data. Cited, not redistributed | https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html | 2026-12-05 |
+| Gold price and commodity price index (total), monthly averages | World Bank, Commodity Price Data (the Pink Sheet) | `CMO-Historical-Data-Monthly.xlsx`: sheet "Monthly Prices", column "Gold" ($/troy oz); sheet "Monthly Indices", column "Total Index" (2010=100) | monthly | 1960-01 | early in the following month; the file read on 2026-12-05 ended in 2026-11 | CC BY 4.0 (the World Bank's "Data Access and Licensing" link on the page) | https://www.worldbank.org/en/research/commodity-markets | 2026-12-05 |
 
 ## Models, libraries and code
 
@@ -27,6 +39,12 @@ Licences for ruff, pytest, mypy and the packages they depend on were read from t
 | Claude Fable 5.2 | Anthropic | `claude-fable-5-2` | not confirmed (Anthropic's terms for the account in use) | https://www.anthropic.com | The model behind the first Claude Code session |
 | Claude Haiku 5.5 | Anthropic | `claude-haiku-5-5` | not confirmed (Anthropic's terms for the account in use) | https://www.anthropic.com | A `claude-code-guide` subagent in the third session |
 | Obsidian | Obsidian | not confirmed (1.9 or later is needed for the live index) | Proprietary, and "free for all purposes, including personal, commercial, and non-profit use" (https://obsidian.md/license, read 2026-12-05) | https://obsidian.md | The author's reader for the knowledge repo, and the live index `knowledge/decisions/index.base` ([0031](decisions/0031-the-knowledge-repo-is-read-in-obsidian-with-a-live-index.md)). Not needed to run or test the project |
+| pandas | The pandas development team | 3.1.2 | BSD-3-Clause | https://pandas.pydata.org | Reading the downloaded series and lining them up by month |
+| NumPy | NumPy developers | 2.5.5 | BSD-3-Clause, with parts under 0BSD, MIT and Zlib | https://numpy.org | The ridge regression and the other calculations of the model |
+| openpyxl | Eric Gazoni, Charlie Clark | 3.1.5 | MIT | https://openpyxl.readthedocs.io | Reading the World Bank's Excel file, through pandas |
+| pandas-stubs | The pandas development team | 3.1.2.261202 | BSD-3-Clause | https://github.com/pandas-dev/pandas-stubs | Type information for pandas, so that mypy can check the code that uses it (development only) |
+
+pandas, NumPy and openpyxl bring python-dateutil (BSD-3-Clause), tzdata (Apache-2.0) and et-xmlfile (MIT) with them; licences from the installed metadata.
 
 The three Python tools bring ten further packages with them. Their exact versions are in `uv.lock`. Licences, from the installed metadata: ast-serialize, iniconfig, librt, mypy-extensions and pluggy are MIT; colorama is BSD; pygments is BSD-2-Clause; packaging is Apache-2.0 or BSD-2-Clause; pathspec is MPL-2.0; typing-extensions is PSF-2.0.
 

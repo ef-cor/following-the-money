@@ -15,6 +15,8 @@ The project asks how global liquidity and six asset classes have grown since 200
 | `knowledge/sources.md` | Every external data set, model and library, with its licence |
 | `knowledge/experiments.md` | Each experiment, with the expectation written before the run |
 | `CLAUDE.md` | Standing instructions for the coding agent |
+| `following_money/` | The core model: data, inputs, the ridge regression, the month-by-month test and its measures |
+| `results/` | The model's outputs: the measures of experiment E001 and the latest prediction |
 | `tools/` | The attention page: a local web page where the author answers the agent's questions and decisions |
 | `.claude/` | Agent tooling: hooks, permissions, skills and two reviewer subagents |
 | `tests/` | Tests, including checks that the knowledge repo is consistent |
@@ -22,7 +24,15 @@ The project asks how global liquidity and six asset classes have grown since 200
 
 ## Status
 
-Topic, starting date and asset classes are decided, the prediction model is the heart of the project, and the agent tooling is set up. No analysis or model code yet.
+Topic, starting date and asset classes are decided, the prediction model is the heart of the project, and the agent tooling is set up. The core model is built and its first experiment (E001) has run; see `knowledge/experiments.md`.
+
+## Running the model
+
+```
+uv run python -m following_money.run
+```
+
+The first run downloads the data (decision 0034) into `data/raw/`, which is not committed. It prints the measures of experiment E001 and writes them, with the latest prediction, to `results/`.
 
 ## The attention page
 

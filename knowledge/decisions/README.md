@@ -67,6 +67,8 @@ When a record names another, it links to it with a relative Markdown link: `[001
 | [0031](0031-the-knowledge-repo-is-read-in-obsidian-with-a-live-index.md) | The knowledge repo is read in Obsidian, with front matter, links and a live index of the decisions | accepted |
 | [0032](0032-the-model-predicts-strong-asset-classes-and-flows-and-the-briefing-uses-it.md) | The model predicts which asset classes should do well and where the money should flow; the briefing uses its predictions | accepted |
 | [0033](0033-a-full-record-only-for-decisions-that-matter.md) | A full record only for decisions that matter; smaller choices get one line | proposed |
+| [0034](0034-free-monthly-data-for-the-assets-and-liquidity-not-committed.md) | Free monthly series for the six asset classes and for liquidity, downloaded on demand and not committed | proposed |
+| [0035](0035-the-core-model-ridge-per-asset-on-trend-and-liquidity-tested-walk-forward.md) | The core model: a ridge regression per asset class on trend and liquidity, tested month by month against simple baselines | proposed |
 
 ## Template
 

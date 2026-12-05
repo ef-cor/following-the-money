@@ -21,3 +21,6 @@ Thumbs.db
 
 # Obsidian settings: personal, like author/ (decision 0031)
 .obsidian/
+
+# Downloaded data: third-party terms, not redistributed (decision 0034)
+/data/

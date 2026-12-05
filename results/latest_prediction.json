@@ -1,0 +1,29 @@
+{
+  "made_at_end_of": "2026-10",
+  "predicts": "2026-11",
+  "predicted_relative_return": {
+    "equities": 0.00391,
+    "bonds": 0.00273,
+    "gold": -0.01139,
+    "commodities": 0.00346,
+    "bitcoin": 0.01854,
+    "real_estate": -0.00078
+  },
+  "ranking": [
+    "bitcoin",
+    "equities",
+    "commodities",
+    "bonds",
+    "real_estate",
+    "gold"
+  ],
+  "suggested_shares": {
+    "equities": 0.136,
+    "bonds": 0.095,
+    "gold": 0.0,
+    "commodities": 0.121,
+    "bitcoin": 0.648,
+    "real_estate": 0.0
+  },
+  "note": "Output of a model built for a university course. Not investment advice."
+}
