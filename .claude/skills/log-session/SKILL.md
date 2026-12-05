@@ -1,6 +1,6 @@
 ---
 name: log-session
-description: Add this working session to the AI usage log. Use at the end of a session, before a commit that closes a piece of work, or when the author asks to log AI usage.
+description: Add this working session to the AI usage log, or extend its row. Use before each commit, at the end of a session, or when the author asks to log AI usage.
 ---
 
 # Log this session's AI usage

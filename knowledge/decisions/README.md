@@ -2,7 +2,7 @@
 
 One short file per decision, numbered in order. The course documentation must give a reason for every non-obvious choice ("X instead of Y because Z"); these records are where those reasons are kept.
 
-A record is never rewritten after it is accepted. If a decision changes, write a new record and set the old one's status to `superseded by NNNN`.
+A record is never rewritten after it is accepted. If a decision changes, write a new record and set the old one's status to `superseded by NNNN`. If a newer decision makes a statement in an older record untrue without replacing it, the older record is left alone and the difference goes on the author's attention list; the author decides what happens to it (decision 0021).
 
 ## Status values
 
@@ -33,6 +33,9 @@ A record is never rewritten after it is accepted. If a decision changes, write a
 | [0016](0016-mypy-in-strict-mode-as-the-type-checker.md) | mypy in strict mode as the type checker | accepted |
 | [0017](0017-files-only-the-author-reads-are-not-committed.md) | Files written for the author to read are not committed | accepted |
 | [0018](0018-history-rewritten-to-remove-the-authors-files.md) | History rewritten to remove the author's files | accepted |
+| [0019](0019-reviewers-run-on-claude-opus-5-5-at-extra-high-effort.md) | The reviewer subagents run on Claude Opus 5.5 at extra-high effort | accepted |
+| [0020](0020-the-repository-goes-on-github.md) | The repository goes on GitHub | accepted |
+| [0021](0021-out-of-date-statements-in-older-records-go-to-the-author.md) | When a newer decision makes an older record out of date, the author decides what happens to it | accepted |
 
 ## Template
 

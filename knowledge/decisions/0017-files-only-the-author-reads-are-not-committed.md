@@ -19,7 +19,7 @@ Two things about how this was carried out are Claude Code's choices, not the aut
 
 ## Alternatives and why they were dropped
 
-- **Commit everything (Claude Code's recommendation).** Dropped by the author. The author's reason, beyond the division itself, was not recorded.
+- **Commit everything (Claude Code's recommendation).** Dropped by the author. Their reason: committing these files would fix one way of working the repository for everyone. When the repository gets collaborators, each will have their own `author/` folder, so it does not belong with the codebase.
 - **Keep the files where they were and ignore them one by one.** Dropped by Claude Code: a separate folder makes the rule visible, and one line in `.gitignore` covers anything added to it later.
 
 ## Consequences
@@ -33,3 +33,5 @@ Two things about how this was carried out are Claude Code's choices, not the aut
 - Decision 0013 names the old locations under `knowledge/`. It is an accepted record and is not rewritten; this record gives the current location.
 
 This record was corrected after the independent review of the change and before it was first committed: the test in the second bullet above originally contradicted itself, and two statements under "Consequences" were inaccurate.
+
+The author's reason under "Alternatives" was added on 2026-12-05, after the record was first committed, in answer to the attention list's request for it. At the same time the author confirmed the folder's name, `author/`. Whether anything under `knowledge/` should move into it was not answered.

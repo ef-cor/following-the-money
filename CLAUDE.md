@@ -11,19 +11,19 @@ Read `knowledge/project-brief.md` before starting any task. The course rules are
 - **Every non-obvious choice needs a reason.** When a choice is made between alternatives, add a decision record in `knowledge/decisions/` using the template in its README. Record who decided. Do not mark a record `accepted` unless the author agreed to it; use `proposed` for your own suggestions.
 - **Cite everything not made here.** Every data set, pretrained model, borrowed code or quoted figure goes into the knowledge repo with its source and licence before it is used.
 - **Honest results.** Report what was found, including failures and nulls. Never adjust a method after seeing its result without recording that in the log.
-- **Declare AI usage.** At the end of each working session, add a row to `knowledge/ai-usage.md`: date, tool, what it was used for.
+- **Declare AI usage, and keep the log current.** `knowledge/ai-usage.md` has one row per session: date, tool with model, what it was used for. Add or extend this session's row before each commit and at the end of the session, so the log keeps up with the work.
 
 ## Procedures
 
 Each of these has a skill that holds the steps. Use the skill; do not improvise the procedure.
 
-- A choice was made, accepted or rejected: `decision`.
+- A choice was made, accepted or rejected: `decision`. If the new record makes a statement in an older record untrue, leave the older record alone and put the difference on the attention list for the author to decide (decision 0021).
 - Something external is about to be used (data, model, library, borrowed code): `add-source`, before using it.
 - A run whose outcome will be reported as a finding: `experiment`. Write the expectation before running.
-- A piece of work is finished: `brief`. It covers the brief, the review by the `code-reviewer` subagent (and `analysis-reviewer` for analysis code), and the attention list. Do this before proposing a commit.
+- A piece of work is finished: `brief`. It covers the brief, the review by the `code-reviewer` subagent (and `analysis-reviewer` for analysis code), and the attention list. Do this before proposing a commit. The reviewers run on a fixed model and effort (decision 0019); do not pass a model or effort when starting them.
 - Something needs the author (a proposed decision, an unfixed finding, an unverified claim, anything costly or hard to undo): add it to `author/attention.md`. Never remove an item the author has not answered.
 - Committing: nothing in `author/` is ever committed (decision 0017). It holds what is written for the author to read: the briefs and the attention list. The project must run, pass its tests in continuous integration and be ready to hand in without that folder, so anything those depend on lives elsewhere and is committed. Search tools skip `author/` because git ignores it; name the folder explicitly to search it.
-- End of a working session: `log-session`.
+- Before each commit, and at the end of a working session: `log-session`.
 
 ## Commands
 
@@ -39,7 +39,7 @@ Each of these has a skill that holds the steps. Use the skill; do not improvise 
 - `author/` not committed, so it may be missing on a fresh copy. `author/briefs/` holds one brief per finished piece of work; `author/attention.md` is the list of what needs the author.
 - `knowledge/decisions/` one numbered record per decision. The README there is the index.
 - `tests/` tests. `test_knowledge.py` checks that the decision index matches the records. `test_author_notes.py` checks the attention list against the records and briefs, and is skipped when `author/` is missing. `test_hooks.py` runs the two hook scripts.
-- `.claude/` agent tooling: settings with hooks and permissions, skills, subagents. Decisions 0011, 0013, 0014 and 0016 say what each piece is for.
+- `.claude/` agent tooling: settings with hooks and permissions, skills, subagents. Decisions 0011, 0013, 0014, 0016 and 0019 say what each piece is for.
 - `.github/workflows/ci.yml` lint, format check, type check and tests on every push and pull request.
 
 ## Current state
