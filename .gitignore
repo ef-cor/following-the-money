@@ -1,0 +1,14 @@
+# Secrets (API keys)
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editor and OS
+.vscode/
+Thumbs.db
+
+# Local agent settings (personal, not shared)
+.claude/settings.local.json

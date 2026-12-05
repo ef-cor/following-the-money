@@ -1,0 +1,26 @@
+Maximum 3 pages of written main text. Cover page, references and appendix do not count. An appendix is allowed on top of the 3 pages for code, extra figures, raw results or logs. 
+
+Start with a short description of your topic, your question and your approach. Then the documentation must answer these questions:
+
+    Which learnings did you find most important?
+    Did you try multiple solutions? Which solutions did you try? Say why you picked each one and why you dropped it. Every non-obvious choice needs a reason. "We used X" scores nothing. "We used X instead of Y because Z" scores.
+    What aspect of your implementation or process was most important for the overall success of the project?
+    Did you have a specific topic (e.g. data generation) where you contributed the most? If so, highlight your contribution.
+    What was the biggest challenge in your project? Describe the problems you encountered: what went wrong, what you tried, what worked and what did not. A case study without problems is not credible.
+    What would you change if you were to work on a similar project again
+    AI usage. Which tools, for what, when. See "Use of AI tools and coding agents".
+
+Honesty of results counts, not their height. A failed experiment with a clear analysis of why it failed is a good case study. The code must be handed in with the documentation. Code quality is not graded. But you must understand every line you hand in. Questions in the Q&A may address any part of the code, for example why a function exists, what a parameter does, or what happens if you change it. Code you cannot explain counts as not yours.
+
+Use of AI tools and coding agents
+
+AI tools and coding agents (ChatGPT, Claude, Copilot, Cursor, Claude Code and similar) are allowed for every part of the case study: research, code, text, figures.
+
+Their use must be declared. Add a short section "AI usage" to your documentation and state:
+
+    which tool you used,
+    for what (for example: generated the training loop, rewrote section 3, debugged the data loader, drafted slides),
+
+One table or a few bullet points is enough. Undeclared AI use counts as a violation of the declaration of authorship.
+
+Declared AI use does not lower your grade.

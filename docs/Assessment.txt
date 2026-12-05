@@ -1,0 +1,45 @@
+The case study is your own project. Pick your own topic from anything covered in the lecture: emerging technologies and their analysis (Part 1), machine learning, computer vision, large language models, or AI in the cloud. A list of suggested topics is available if you need a starting point. Every topic needs a short exposé (half a page) before you start.
+
+Your case study must have clear touchpoints with what was covered in the lecture, for example: the Gartner Hype Cycle and the other concepts from Part 1 (Rotolo's attributes, Technology Life Cycle, Technology Readiness Level, diffusion of innovations), any topic of AI or machine learning, neural networks and CNNs, a RAG pipeline, or a deployment to the cloud. It does not have to be purely technical: an analysis of a technology with the concepts from Part 1 (where is it on the Hype Cycle, who adopts it, how mature is it) is just as valid as building a model.
+
+Cite everything you did not create yourself: data sets, pretrained models, code, papers, figures, numbers and statistics. Name the source (and the licence for data, models and code) in the references. Uncited use of someone else's work violates the declaration of authorship.
+
+The case study is graded in two parts, 100 points total, pass at 50:
+
+    Documentation of learnings: 60 points
+    Presentation: 40 points
+
+Documentation of learnings (60 points)
+
+Maximum 3 pages of written main text. Cover page, references and appendix do not count. An appendix is allowed on top of the 3 pages for code, extra figures, raw results or logs.
+
+Start with a short description of your topic, your question and your approach. Then the documentation must answer these questions:
+
+    Which learnings did you find most important?
+    Did you try multiple solutions? Which solutions did you try? Say why you picked each one and why you dropped it. Every non-obvious choice needs a reason. "We used X" scores nothing. "We used X instead of Y because Z" scores.
+    What aspect of your implementation or process was most important for the overall success of the project?
+    Did you have a specific topic (e.g. data generation) where you contributed the most? If so, highlight your contribution.
+    What was the biggest challenge in your project? Describe the problems you encountered: what went wrong, what you tried, what worked and what did not. A case study without problems is not credible.
+    What would you change if you were to work on a similar project again?
+    AI usage. Which tools, for what, when. See "Use of AI tools and coding agents".
+
+Honesty of results counts, not their height. A failed experiment with a clear analysis of why it failed is a good case study. The code must be handed in with the documentation. Code quality is not graded. But you must understand every line you hand in. Questions in the Q&A may address any part of the code, for example why a function exists, what a parameter does, or what happens if you change it.
+
+Use of AI tools and coding agents
+
+AI tools and coding agents (ChatGPT, Claude, Copilot, Cursor, Claude Code and similar) are allowed for every part of the case study: research, code, text, figures.
+
+Their use must be declared. Add a short section "AI usage" to your documentation and state:
+
+    which tool you used,
+    for what (for example: generated the training loop, rewrote section 3, debugged the data loader, drafted slides),
+
+One table or a few bullet points is enough. Undeclared AI use counts as a violation of the declaration of authorship.
+
+Declared AI use does not lower your grade.
+
+Presentation (40 points)
+
+15 minutes presentation plus 5 minutes Q&A.
+
+The presentation is about your project. Tell us what you did and why, which problems you ran into and how you dealt with them, and what you found out. Findings do not have to be successes: a failed experiment, with a clear explanation of why it failed, is also a finding.

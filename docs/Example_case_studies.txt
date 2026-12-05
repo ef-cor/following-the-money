@@ -1,0 +1,75 @@
+Case Study 1: Agentic Surveillance for Smart Buildings
+Scenario:
+ 
+
+Your company develops AI-driven surveillance solutions for high-security facilities. Instead of static rule-based monitoring, you are tasked with creating an autonomous agent system that can reason about events captured by cameras (e.g., detect unattended luggage, suspicious loitering, or unusual group gatherings) and automatically trigger alerts or follow-up tasks.
+Tasks to do:
+
+    Collect or simulate datasets with annotated surveillance events (e.g., AI Hub, UCF-Crime).
+    Implement an Agentic AI system that integrates perception (computer vision), reasoning (LLMs), and planning (LangChain/AutoGen) to evaluate what actions to take after detection.
+    Define success metrics (false positives/negatives, reasoning accuracy).
+     Provide an inference/demo script where the agent receives a camera input, reasons, and produces an action plan.
+
+
+Case Study 2: Zero-Shot Multimodal Object Detection in Security Feeds
+Scenario:
+
+Your company produces smart cameras that need to identify unusual objects in restricted zones (e.g., drones, hazardous materials, or even signs like “EXIT”). Instead of training a model on each possible object, the system should support zero-shot object detection powered by multimodal LLMs (e.g., CLIP, Florence-2, Kosmos-2).
+Tasks to do:
+
+    Experiment with open datasets (e.g., COCO, LVIS, or text-image pairs).
+     Implement a multimodal pipeline that can take a text query (“detect all drones in the sky”) and highlight them in images without retraining.
+    Evaluate zero-shot performance vs. fine-tuned baselines.
+    Deploy a script that can dynamically accept natural language queries and return bounding boxes in live camera feeds.
+
+Bonus Points:
+
+    Support multilingual queries (German, Russian, etc.).
+
+
+Case Study 3: Privacy-Preserving Vision with Generative Inpainting
+Scenario:
+
+Your security camera system must comply with GDPR/CCPA by anonymizing faces and license plates. Instead of crude blurring, you will create a generative inpainting system that replaces sensitive regions with synthetic but realistic alternatives (e.g., neutral clothing, random vehicle plates).
+Tasks to do:
+
+     Collect face/license plate datasets (e.g., WiderFace, OpenALPR).
+     Implement a pipeline combining detection + Stable Diffusion inpainting for seamless anonymization.
+    Evaluate anonymization quality (PSNR/SSIM + human inspection).
+    Provide a script that takes raw camera footage and outputs privacy-preserved video.
+
+
+Case Study 4: Document Understanding for Automated Invoice Processing
+Scenario:
+
+A finance department receives thousands of invoices monthly in varied layouts, languages, and scan quality. Your task is to build a document AI system that extracts structured fields (vendor, line items, totals, dates) and validates them against purchase orders without template-specific rules.
+Tasks to do:
+
+    Explore document understanding models (e.g., LayoutLMv3, Donut, multimodal LLMs) and compare OCR-based vs. OCR-free approaches.
+    Train/evaluate on CORD, SROIE, or DocVQA, reporting field-level F1.
+    Handle multi-page documents, tables, and handwritten annotations.
+    Build a demo with confidence scores and human-in-the-loop review for low-confidence fields.
+
+
+Case Study 5: Satellite Imagery Analysis for Disaster Response
+Scenario:
+
+After floods or wildfires, emergency agencies need rapid damage maps from satellite imagery. Pre- and post-event images differ in resolution, cloud cover, and season. Your task is to build a change detection system that identifies damaged buildings and infrastructure from multi-temporal satellite data.
+Tasks to do:
+
+    Explore change detection architectures (e.g., Siamese networks, BIT, ChangeFormer) and remote sensing foundation models (Prithvi, SatMAE).
+    Train/evaluate on xBD or LEVIR-CD, reporting per-class F1 for damage levels.
+    Handle multi-resolution and multi-spectral inputs, including cloud masking.
+    Build a pipeline producing geo-referenced damage maps exportable to GIS tools.
+
+
+Case Study 6: Medical Image Segmentation with Foundation Models
+Scenario:
+
+A hospital radiology department wants to speed up tumor delineation in CT and MRI scans. Annotated data is limited and varies across scanners. Your task is to build a segmentation system that adapts a vision foundation model to medical imaging with minimal labels while remaining robust across institutions.
+Tasks to do:
+
+    Explore foundation models for segmentation (SAM, MedSAM, nnU-Net) and adaptation strategies (adapters, LoRA, prompt tuning)
+    Train/evaluate on a public dataset such as BraTS, LiTS, or KiTS, reporting Dice and Hausdorff distance
+    Compare full fine-tuning vs. parameter-efficient adaptation: accuracy, training cost, label efficiency.
+    Test cross-institution generalization and propose domain adaptation or harmonization methods.
