@@ -51,7 +51,7 @@ Each of these has a skill that holds the steps. Use the skill; do not improvise 
 
 ## Current state
 
-As of 2026-12-05: the knowledge repo and the agent tooling are in place, and the repository's remote is https://github.com/ef-cor/following-the-money (not pushed yet). The core model is built (`following_money/`, decisions 0034 and 0035, both proposed) and experiment E001 has run; its result is in `knowledge/experiments.md`. The submission is a few days away.
+As of 2026-12-05: the knowledge repo and the agent tooling are in place, and the repository is on GitHub at https://github.com/ef-cor/following-the-money (public; first pushed on 2026-12-05, when continuous integration ran for the first time and passed). The core model is built (`following_money/`, decisions 0034 and 0035, both proposed) and experiment E001 has run; its result is in `knowledge/experiments.md`. The submission is a few days away.
 
 At the start of a session, read `knowledge/project-brief.md`, `knowledge/open-questions.md` and, if it exists, `author/attention.json`.
 
