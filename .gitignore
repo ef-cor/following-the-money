@@ -15,3 +15,6 @@ Thumbs.db
 
 # Local agent settings (personal, not shared)
 .claude/settings.local.json
+
+# What only the author reads: briefs and the attention list (decision 0017)
+/author/

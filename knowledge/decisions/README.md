@@ -31,6 +31,8 @@ A record is never rewritten after it is accepted. If a decision changes, write a
 | [0014](0014-stop-hook-reminds-agent-to-propose-commits.md) | A Stop hook reminds the agent to propose commits | accepted |
 | [0015](0015-the-author-reads-the-code-with-briefs-as-a-guide.md) | The author reads the code, with the briefs as a guide | accepted |
 | [0016](0016-mypy-in-strict-mode-as-the-type-checker.md) | mypy in strict mode as the type checker | accepted |
+| [0017](0017-files-only-the-author-reads-are-not-committed.md) | Files written for the author to read are not committed | accepted |
+| [0018](0018-history-rewritten-to-remove-the-authors-files.md) | History rewritten to remove the author's files | accepted |
 
 ## Template
 

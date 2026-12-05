@@ -13,8 +13,8 @@ The course grades reasons ("X instead of Y because Z"), so each record must name
    - **Status and "Decided by":** `accepted` only if the author said so in this conversation. Your own suggestion is `proposed`. If the author turned a proposal down, set that record to `rejected` and add an "Outcome" section with their reason; if they gave none, write that none was recorded.
    - **Alternatives:** at least one real alternative with the reason it was dropped. Attribute reasons correctly: say which came from the author and which are yours.
 4. Add a row to the index table in the README.
-5. Keep `knowledge/attention.md` in step: a `proposed` record gets a line under "Decisions waiting for your answer", written as a link like `[0016](decisions/0016-title.md)`. When the author accepts or rejects it, remove that line.
+5. Keep `author/attention.md` in step: a `proposed` record gets a line under "Decisions waiting for your answer", written as a link like `[0016](../knowledge/decisions/0016-title.md)`. When the author accepts or rejects it, remove that line. The file is not committed (decision 0017); if it does not exist, the `brief` skill says how to create it.
 6. If the decision settles an item in `knowledge/open-questions.md`, delete that item. Do not renumber the others.
 7. If the decision changes what `knowledge/project-brief.md`, `README.md` or `CLAUDE.md` say, update them.
 8. An accepted record is never rewritten. To change a decision, write a new record and set the old one's status to `superseded by NNNN`.
-9. Run `uv run pytest -q`. The tests check that the index, the records and the attention list agree. A status must be exactly `proposed`, `accepted`, `rejected` or `superseded by NNNN`.
+9. Run `uv run pytest -q`. The tests check that the index and the records agree and, where `author/` exists, that the attention list agrees with them. A status must be exactly `proposed`, `accepted`, `rejected` or `superseded by NNNN`.

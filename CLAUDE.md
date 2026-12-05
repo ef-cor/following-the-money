@@ -21,7 +21,8 @@ Each of these has a skill that holds the steps. Use the skill; do not improvise 
 - Something external is about to be used (data, model, library, borrowed code): `add-source`, before using it.
 - A run whose outcome will be reported as a finding: `experiment`. Write the expectation before running.
 - A piece of work is finished: `brief`. It covers the brief, the review by the `code-reviewer` subagent (and `analysis-reviewer` for analysis code), and the attention list. Do this before proposing a commit.
-- Something needs the author (a proposed decision, an unfixed finding, an unverified claim, anything costly or hard to undo): add it to `knowledge/attention.md`. Never remove an item the author has not answered.
+- Something needs the author (a proposed decision, an unfixed finding, an unverified claim, anything costly or hard to undo): add it to `author/attention.md`. Never remove an item the author has not answered.
+- Committing: nothing in `author/` is ever committed (decision 0017). It holds what is written for the author to read: the briefs and the attention list. The project must run, pass its tests in continuous integration and be ready to hand in without that folder, so anything those depend on lives elsewhere and is committed. Search tools skip `author/` because git ignores it; name the folder explicitly to search it.
 - End of a working session: `log-session`.
 
 ## Commands
@@ -35,12 +36,18 @@ Each of these has a skill that holds the steps. Use the skill; do not improvise 
 
 - `docs/` course material from the lecturer. Edits are blocked.
 - `knowledge/` what the project knows: project brief, open questions, decisions, sources, experiment log, AI usage log.
-- `knowledge/briefs/` one brief per finished piece of work. `knowledge/attention.md` is the list of what needs the author.
+- `author/` not committed, so it may be missing on a fresh copy. `author/briefs/` holds one brief per finished piece of work; `author/attention.md` is the list of what needs the author.
 - `knowledge/decisions/` one numbered record per decision. The README there is the index.
-- `tests/` tests. `test_knowledge.py` checks that the decision index and the attention list match the records and briefs. `test_hooks.py` runs the two hook scripts.
+- `tests/` tests. `test_knowledge.py` checks that the decision index matches the records. `test_author_notes.py` checks the attention list against the records and briefs, and is skipped when `author/` is missing. `test_hooks.py` runs the two hook scripts.
 - `.claude/` agent tooling: settings with hooks and permissions, skills, subagents. Decisions 0011, 0013, 0014 and 0016 say what each piece is for.
 - `.github/workflows/ci.yml` lint, format check, type check and tests on every push and pull request.
 
 ## Current state
 
-Tooling and the verification pipeline are set up; there is no analysis code yet. Open questions are in `knowledge/open-questions.md`; move a question out of that file and into a decision record when it is settled.
+As of 2026-12-05: the knowledge repo, the agent tooling and the verification pipeline are in place and committed. There is no analysis or product code yet.
+
+At the start of a session, read `knowledge/project-brief.md`, `knowledge/open-questions.md` and, if it exists, `author/attention.md`.
+
+Next piece of work: the data dictionary. For liquidity and for each of the six asset classes, find which free data series exist and how far back each goes, and register every one with the `add-source` skill. This prepares open questions 2 and 3.
+
+Open questions are in `knowledge/open-questions.md`; move a question out of that file and into a decision record when it is settled. Only the author settles them. If a task depends on an open question, propose an answer as a decision record with status `proposed` and ask; do not build on your own answer.
