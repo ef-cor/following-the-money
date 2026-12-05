@@ -1,6 +1,3 @@
-# The live index of the decision records (decision 0031). Open it in Obsidian 1.9 or later.
-# It lists every file in this folder that has a `status` property, so README.md and this
-# file are left out. The columns come from each record's front matter.
 filters:
   and:
     - file.inFolder("knowledge/decisions")
@@ -21,34 +18,34 @@ views:
     name: All decisions
     order:
       - file.name
-      - note.status
-      - note.topic
-      - note.proposer
-      - note.date
+      - status
+      - topic
+      - proposer
+      - date
   - type: table
     name: Waiting for the author
     filters:
       and:
-        - 'note.status == "proposed"'
+        - note.status == "proposed"
     order:
       - file.name
-      - note.topic
-      - note.date
+      - topic
+      - date
   - type: table
     name: By topic
     groupBy:
-      property: note.topic
+      property: topic
       direction: ASC
     order:
       - file.name
-      - note.status
-      - note.proposer
+      - status
+      - proposer
   - type: table
     name: By who proposed them
     groupBy:
-      property: note.proposer
+      property: proposer
       direction: ASC
     order:
       - file.name
-      - note.status
-      - note.topic
+      - status
+      - topic
