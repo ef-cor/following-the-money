@@ -28,7 +28,7 @@ A record is never rewritten after it is accepted. If a decision changes, write a
 | [0011](0011-initial-agent-tooling.md) | The initial set of agent tooling | accepted |
 | [0012](0012-briefs-and-independent-verification-not-line-by-line-reading.md) | The author relies on briefs and independent verification, not on reading every line | superseded by 0015 |
 | [0013](0013-verification-pipeline.md) | The verification pipeline: brief, independent review, machine checks, attention list | accepted |
-| [0014](0014-stop-hook-reminds-agent-to-propose-commits.md) | A Stop hook reminds the agent to propose commits | accepted |
+| [0014](0014-stop-hook-reminds-agent-to-propose-commits.md) | A Stop hook reminds the agent to propose commits | superseded by 0023 |
 | [0015](0015-the-author-reads-the-code-with-briefs-as-a-guide.md) | The author reads the code, with the briefs as a guide | accepted |
 | [0016](0016-mypy-in-strict-mode-as-the-type-checker.md) | mypy in strict mode as the type checker | accepted |
 | [0017](0017-files-only-the-author-reads-are-not-committed.md) | Files written for the author to read are not committed | accepted |
@@ -36,6 +36,10 @@ A record is never rewritten after it is accepted. If a decision changes, write a
 | [0019](0019-reviewers-run-on-claude-opus-5-5-at-extra-high-effort.md) | The reviewer subagents run on Claude Opus 5.5 at extra-high effort | accepted |
 | [0020](0020-the-repository-goes-on-github.md) | The repository goes on GitHub | accepted |
 | [0021](0021-out-of-date-statements-in-older-records-go-to-the-author.md) | When a newer decision makes an older record out of date, the author decides what happens to it | accepted |
+| [0022](0022-the-expose-goes-with-the-code-submission.md) | The exposé goes with the code submission | accepted |
+| [0023](0023-the-agent-commits-its-own-finished-work.md) | The agent commits its own finished work | accepted |
+| [0024](0024-the-project-keeps-the-name-following-the-money.md) | The project keeps the name "Following the money" | proposed |
+| [0025](0025-answer-lines-in-the-attention-list-now-a-web-page-later.md) | The attention list gets answer lines now; a web page for it waits until after the submission | proposed |
 
 ## Template
 

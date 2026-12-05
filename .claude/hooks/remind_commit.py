@@ -1,10 +1,11 @@
-"""Hook that runs when the agent finishes its turn: remind it to propose a commit.
+"""Hook that runs when the agent finishes its turn: remind it to commit its work.
 
 Claude Code passes a description of the stop as JSON on standard input.
 If there are uncommitted changes and the last commit is more than an hour old,
 the hook exits with code 2. That stops the agent from ending its turn and sends
-the text on standard error back to it, so it proposes a commit to the author.
-The agent does not commit by itself; the author decides.
+the text on standard error back to it. The agent then commits work that is
+finished and verified, or says on the attention list what is left uncommitted
+and why (decision 0023). The hook itself never commits.
 
 To avoid nagging, the reminder is given at most once every 30 minutes. The time
 of the last reminder is kept in a file inside .git, so it is never committed.
@@ -70,9 +71,11 @@ else:
 
 print(
     f"Uncommitted changes in {len(changed)} file(s), and {since}. "
-    "Before ending your turn, tell the author "
-    "and propose one or more commits: which files belong together and a message for "
-    "each. Do not commit unless the author says so.",
+    "Before ending your turn: commit each piece of work that is finished and has passed "
+    "the verification pipeline, one commit per piece with a message saying what and why. "
+    "Leave everything else uncommitted, including work that waits for the author's "
+    "answer, and say on author/attention.md what it is and why. Do not start new work "
+    "because of this reminder. Never commit author/ and never push (decision 0023).",
     file=sys.stderr,
 )
 sys.exit(2)

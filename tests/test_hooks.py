@@ -103,6 +103,16 @@ def test_commit_hook_reminds_once_about_old_uncommitted_work(tmp_path: Path) -> 
     assert run_hook("remind_commit.py", {}, repo).returncode == 0
 
 
+def test_commit_hook_is_silent_when_the_last_commit_is_recent(tmp_path: Path) -> None:
+    git(tmp_path, "init")
+    (tmp_path / "a.txt").write_text("first\n", encoding="utf-8")
+    git(tmp_path, "add", "a.txt")
+    git(tmp_path, "commit", "-m", "first")  # dated now, so under an hour old
+    (tmp_path / "b.txt").write_text("b\n", encoding="utf-8")
+    # There is uncommitted work, but the hour since the last commit has not passed.
+    assert run_hook("remind_commit.py", {}, tmp_path).returncode == 0
+
+
 def test_commit_hook_lets_the_agent_stop_after_a_reminder(tmp_path: Path) -> None:
     repo = repo_with_old_commit(tmp_path)
     (repo / "b.txt").write_text("b\n", encoding="utf-8")

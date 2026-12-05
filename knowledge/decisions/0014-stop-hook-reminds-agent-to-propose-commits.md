@@ -1,7 +1,7 @@
 # 0014: A Stop hook reminds the agent to propose commits
 
 - Date: 2026-12-05
-- Status: accepted
+- Status: superseded by 0023
 - Decided by: proposed by Claude Code; the author asked for the hook on 2026-12-05, the details below are Claude Code's. Accepted by the author on 2026-12-05.
 
 ## Context

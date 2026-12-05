@@ -20,8 +20,8 @@ Each of these has a skill that holds the steps. Use the skill; do not improvise 
 - A choice was made, accepted or rejected: `decision`. If the new record makes a statement in an older record untrue, leave the older record alone and put the difference on the attention list for the author to decide (decision 0021).
 - Something external is about to be used (data, model, library, borrowed code): `add-source`, before using it.
 - A run whose outcome will be reported as a finding: `experiment`. Write the expectation before running.
-- A piece of work is finished: `brief`. It covers the brief, the review by the `code-reviewer` subagent (and `analysis-reviewer` for analysis code), and the attention list. Do this before proposing a commit. The reviewers run on a fixed model and effort (decision 0019); do not pass a model or effort when starting them.
-- Something needs the author (a proposed decision, an unfixed finding, an unverified claim, anything costly or hard to undo): add it to `author/attention.md`. Never remove an item the author has not answered.
+- A piece of work is finished: `brief`. It covers the brief, the review by the `code-reviewer` subagent (and `analysis-reviewer` for analysis code), and the attention list. Do this before committing. The reviewers run on a fixed model and effort (decision 0019); do not pass a model or effort when starting them.
+- Something needs the author (a proposed decision, an unfixed finding, an unverified claim, uncommitted work, anything costly or hard to undo): add it to `author/attention.md`. Everything the author needs to look at goes there, even when it is also said in the chat. Never remove an item the author has not answered.
 - Committing: nothing in `author/` is ever committed (decision 0017). It holds what is written for the author to read: the briefs and the attention list. The project must run, pass its tests in continuous integration and be ready to hand in without that folder, so anything those depend on lives elsewhere and is committed. Search tools skip `author/` because git ignores it; name the folder explicitly to search it.
 - Before each commit, and at the end of a working session: `log-session`.
 
@@ -30,7 +30,7 @@ Each of these has a skill that holds the steps. Use the skill; do not improvise 
 - `uv run pytest -q` runs the tests.
 - `uv run ruff check .` and `uv run ruff format .` lint and format. `uv run mypy` checks types in strict mode, so every function needs type annotations. A hook already runs all three on every Python file you edit, and reports back what it could not fix. It fixes formatting and simple lint faults silently. It never deletes an unused import; it reports it, so remove the import yourself if it is not needed.
 - `uv add <package>` adds a dependency; register it with `add-source` first.
-- A Stop hook tells you when there are uncommitted changes and the last commit is more than an hour old. Then propose commits (which files belong together, a message for each); commit only when the author says so (decision 0014).
+- Commit your own work without asking once you are confident it should be committed (decision 0023): it has passed the verification pipeline, it does not depend on an answer the author has not given yet (a `proposed` record can be committed as a proposal), and the AI usage row is up to date. One commit per piece of work, with a message saying what and why. If you are not confident, leave it uncommitted and say why on `author/attention.md`. Never commit `author/`. Do not push, amend or rewrite history unless the author asks for that particular step. A Stop hook reminds you when there are uncommitted changes and the last commit is more than an hour old. It measures time since the last commit, not since the changes, so leftover work is not flagged while other commits keep happening.
 
 ## Layout
 
@@ -39,7 +39,7 @@ Each of these has a skill that holds the steps. Use the skill; do not improvise 
 - `author/` not committed, so it may be missing on a fresh copy. `author/briefs/` holds one brief per finished piece of work; `author/attention.md` is the list of what needs the author.
 - `knowledge/decisions/` one numbered record per decision. The README there is the index.
 - `tests/` tests. `test_knowledge.py` checks that the decision index matches the records. `test_author_notes.py` checks the attention list against the records and briefs, and is skipped when `author/` is missing. `test_hooks.py` runs the two hook scripts.
-- `.claude/` agent tooling: settings with hooks and permissions, skills, subagents. Decisions 0011, 0013, 0014, 0016 and 0019 say what each piece is for.
+- `.claude/` agent tooling: settings with hooks and permissions, skills, subagents. Decisions 0011, 0013, 0016, 0019 and 0023 say what each piece is for.
 - `.github/workflows/ci.yml` lint, format check, type check and tests on every push and pull request.
 
 ## Current state

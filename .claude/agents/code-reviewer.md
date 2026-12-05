@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Independently reviews a finished piece of work against its brief. Use at the end of every piece of work, after the brief is written and before a commit is proposed. Give it the path of the brief and the list of changed files, and nothing about what you think of the work.
+description: Independently reviews a finished piece of work against its brief. Use at the end of every piece of work, after the brief is written and before the work is committed. Give it the path of the brief and the list of changed files, and nothing about what you think of the work.
 tools: Read, Grep, Glob, Bash
 model: claude-opus-5-5
 effort: xhigh

@@ -1,6 +1,6 @@
 ---
 name: brief
-description: Close a piece of work by writing its brief, having it independently reviewed and updating the attention list. Use when a feature, an analysis, a tooling change or any other unit of work is finished, before proposing a commit.
+description: Close a piece of work by writing its brief, having it independently reviewed and updating the attention list. Use when a feature, an analysis, a tooling change or any other unit of work is finished, before committing it.
 ---
 
 # Brief, review, attention list
@@ -26,4 +26,4 @@ When the author says they have read a brief, set its "Read by the author" line a
    - Add any decision you proposed under "Decisions waiting for your answer".
    - Never remove an item the author has not answered.
 6. Run `uv run pytest -q` once more: the tests check the attention list against the decisions and briefs, including that every link in the sections "Decisions waiting for your answer" and "Briefs you have not read" points at a file that exists. No test checks the other sections.
-7. Tell the author, in a few lines: what was built, what the reviewer found, and what is on the attention list for them. Update this session's row in the AI usage log (`log-session`). Then propose the commit. Nothing in `author/` goes into a commit. Stage every file of the work together; a commit with only part of it can fail its own tests.
+7. Tell the author, in a few lines: what was built, what the reviewer found, and what is on the attention list for them. Update this session's row in the AI usage log (`log-session`). Then commit the work yourself (decision 0023), unless it depends on an answer the author has not given yet; in that case leave it uncommitted and say why under "Needs your action". A `proposed` decision record does not stop a commit: as a proposal it is complete. Nothing in `author/` goes into a commit, and do not push. Stage every file of the work together; a commit with only part of it can fail its own tests.
