@@ -35,13 +35,13 @@ The Builder, the main Claude Code session, does the building as before; it is no
 
 How it works:
 
-- The attention page shows each idea's stage: author, architect, marquee, build, done (or dropped). Every move is the author's:
+- The attention pages show each idea's stage, one page per role: author, architect, marquee, build, done (or dropped). Every move is the author's:
 
   | Stage | Moves |
   |---|---|
   | author | Send to Architect · Send to Marquee · Go ahead · Drop |
   | architect (plan ready) | Send to Marquee · Revise (with a comment) · Drop |
-  | marquee (review ready) | Go ahead · Back to Architect · Ask Marquee again (with a comment) · Back to me · Drop |
+  | marquee (review ready) | Go ahead · Reply to Marquee (with a comment or replies to objections) · Back to Architect · Back to me · Drop |
   | build | the Builder picks it up and moves it to done |
 
 - Nothing is built without the author's go-ahead. The Architect's plan waits until the author sends it to the Marquee or asks for a revision.
@@ -65,3 +65,5 @@ How it works:
 - The Builder must not start building an idea until the author has given the go-ahead on the page.
 - Marking a record `accepted` on the strength of an answer on the page may still need a word from the author in the chat; Claude Code's own safety check asked for that before.
 - The Pedagogue's answers are AI-written and are not handed in. The AI usage log declares the Pedagogue.
+
+Updated on 2026-12-06: each role now has its own page, and "Ask Marquee again" became "Reply to Marquee", which answers the author's replies to each objection ([0038](0038-each-role-has-its-own-page-the-architect-offers-options-and-the-marquee-discusses.md)).

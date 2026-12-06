@@ -3,489 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Attention list · Following the money</title>
+<title>Following the money · roles</title>
+<link rel="stylesheet" href="/common.css">
 <style>
-  :root {
-    color-scheme: light dark;
-    --bg: #f5f6f8; --card: #ffffff; --text: #1c2230; --muted: #5f6878; --line: #dde1e8;
-    --accent: #2f5bd3; --accent-soft: #e8eefc;
-    --wait: #8a5a00; --wait-soft: #fbf0d9;
-    --ok: #1d6f46; --ok-soft: #e1f3e8;
-    --bad: #b3261e; --bad-soft: #fbe4e2;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121519; --card: #1b1f26; --text: #e6e9ef; --muted: #9aa3b2; --line: #2c323c;
-      --accent: #84a6ff; --accent-soft: #222b3f;
-      --wait: #f0b65e; --wait-soft: #33291a;
-      --ok: #6fd29e; --ok-soft: #1b2d24;
-      --bad: #ff8a80; --bad-soft: #3a1f1d;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 880px; margin: 0 auto; padding: 28px 18px 80px; }
-  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
-           flex-wrap: wrap; }
-  h1 { font-size: 22px; margin: 0; }
-  nav a { color: var(--accent); font-size: 14px; margin-left: 12px; }
-  .summary { color: var(--muted); margin-top: 4px; }
-  .summary strong { color: var(--text); }
-  .refresh { font: inherit; font-size: 13px; color: var(--accent); background: none;
-             border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
-  .hint { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+  /* Only what the role pages use; the rest is in /common.css. */
 
-  details.section, details.new-idea { margin-top: 28px; }
-  details.section > summary, details.new-idea > summary {
-    list-style: none; cursor: pointer; display: flex; align-items: center;
-    gap: 8px; font-weight: 650; font-size: 16px; margin-bottom: 12px; }
-  details.section > summary::-webkit-details-marker,
-  details.new-idea > summary::-webkit-details-marker { display: none; }
-  details.section > summary::before, details.new-idea > summary::before { content: "▸"; color: var(--muted); width: 12px; }
-  details.section[open] > summary::before, details.new-idea[open] > summary::before { content: "▾"; }
-  .count { font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent);
-           border-radius: 999px; padding: 1px 8px; }
-  .count.yours { background: var(--wait-soft); color: var(--wait); }
-  .role-line { color: var(--muted); font-size: 13px; font-weight: 400; }
+  /* the author's lists: what waits, and where every idea stands */
+  .rows { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line);
+         color: var(--text); text-decoration: none; flex-wrap: wrap; }
+  .row:first-child { border-top: none; }
+  .row:hover { background: var(--sunk); }
+  .row-title { flex: 1; min-width: 180px; font-weight: 550; }
+  .row-need { color: var(--muted); font-size: 13px; }
+  .role-chip { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+               color: var(--role); background: color-mix(in srgb, var(--role) 12%, transparent);
+               border-radius: 6px; padding: 2px 7px; min-width: 76px; text-align: center; }
 
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-          padding: 16px 18px; margin-bottom: 12px; }
-  .card.waiting, .card.yours { border-left: 4px solid var(--wait); }
-  .card.replied { border-left: 4px solid var(--ok); }
-  .card.working { border-left: 4px solid var(--accent); }
-  .card.failed { border-left: 4px solid var(--bad); }
-  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .card h3 { font-size: 15px; margin: 0 0 6px; }
-  .from { color: var(--muted); font-size: 12px; margin: -4px 0 6px; }
-  .pill { font-size: 12px; font-weight: 600; white-space: nowrap; border-radius: 999px; padding: 2px 9px; }
-  .pill.open, .pill.working { background: var(--accent-soft); color: var(--accent); }
-  .pill.waiting, .pill.yours { background: var(--wait-soft); color: var(--wait); }
-  .pill.replied, .pill.done { background: var(--ok-soft); color: var(--ok); }
-  .pill.failed { background: var(--bad-soft); color: var(--bad); }
+  /* the stage tracker: You · Architect · Marquee · Build · Done */
+  .tracker { display: inline-flex; align-items: center; gap: 0; font-size: 11.5px; color: var(--muted); margin: 2px 0 8px; }
+  .tracker .step { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .tracker .step::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--line);
+                           background: var(--card); }
+  .tracker .step.past::before { background: var(--muted); border-color: var(--muted); }
+  .tracker .step.now { color: var(--text); font-weight: 650; }
+  .tracker .step.now::before { background: var(--role); border-color: var(--role);
+                               box-shadow: 0 0 0 3px color-mix(in srgb, var(--role) 25%, transparent); }
+  .tracker .bar { width: 18px; height: 2px; background: var(--line); margin: 0 4px; }
+  .row .tracker { margin: 0; }
 
-  .body p { margin: 0 0 8px; }
-  .body ul { margin: 0 0 8px; padding-left: 20px; }
-  .body li.numbered { list-style: none; margin-left: -20px; }
-  .body h4 { font-size: 14px; margin: 14px 0 4px; }
-  .body pre { font-size: 12px; overflow-x: auto; background: var(--bg); padding: 8px; border-radius: 6px; }
-  code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--bg);
-         padding: 1px 4px; border-radius: 4px; }
-  details.record { margin: 4px 0 8px; }
-  details.record > summary { cursor: pointer; color: var(--accent); font-size: 14px; }
-  details.record .body { border-left: 3px solid var(--line); padding-left: 12px; margin-top: 8px; }
+  /* parts of a card */
+  details.part { margin: 10px 0; }
+  details.part > summary { cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 550; }
+  details.part > .body, details.part > .part-inner { margin-top: 8px; border-left: 3px solid var(--line); padding-left: 12px; }
+  h4.part-title { font-size: 14px; margin: 16px 0 2px; display: flex; align-items: center; gap: 8px; }
+  .said { background: var(--sunk); border-radius: 8px; padding: 6px 10px; font-size: 14px; margin: 6px 0; }
 
-  .thread { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
-  .move { font-size: 13px; color: var(--muted); margin: 6px 0; }
-  .move strong { color: var(--text); }
-  .move .said { color: var(--text); }
-  details.entry { margin: 8px 0; border-left: 3px solid var(--accent); padding-left: 12px; }
-  details.entry.marquee { border-left-color: var(--wait); }
-  details.entry.builder { border-left-color: var(--ok); }
-  details.entry > summary { cursor: pointer; font-size: 14px; font-weight: 600; }
-  details.entry .body { margin-top: 6px; }
-  .verdict { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; margin-left: 6px; }
+  /* a running role's activity */
+  .activity { list-style: none; margin: 10px 0 4px; padding: 10px 12px; background: var(--sunk); border-radius: 8px;
+              font-size: 13px; font-family: ui-monospace, Consolas, monospace; }
+  .activity li { color: var(--muted); padding: 1px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .activity li:last-child { color: var(--text); }
+  .activity li:last-child::before { content: "● "; color: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+
+  /* the Architect's decision points */
+  .point { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: var(--sunk); }
+  .point-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .point-id { font: 700 12px ui-monospace, Consolas, monospace; color: var(--muted); }
+  .point .body { margin-top: 4px; font-size: 14px; }
+  .choices { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 10px 0; }
+  .choice { text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
+            border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+  .choice:hover { border-color: var(--architect); }
+  .choice.selected { border-color: var(--architect); box-shadow: inset 0 0 0 1px var(--architect); background: var(--architect-soft); }
+  .choice.default { border-style: dashed; border-color: var(--architect); }
+  .choice-top { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+  .choice-key { font: 700 12px ui-monospace, Consolas, monospace; color: var(--architect); }
+  .choice-label { font-weight: 600; font-size: 14px; }
+  .choice-detail { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .tag { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 6px; background: var(--card);
+         color: var(--muted); border: 1px solid var(--line); }
+  .tag.picked { color: var(--architect); border-color: var(--architect); }
+  .comment-wrap { position: relative; }
+  .comment-wrap textarea { min-height: 44px; font-size: 13.5px; }
+  .saved { position: absolute; right: 10px; bottom: 8px; font-size: 11px; color: var(--muted); }
+
+  /* the Marquee's objections */
+  .objection { border-left: 4px solid var(--muted); }
+  .objection.condition { border-left-color: var(--bad); }
+  .objection.concern { border-left-color: var(--wait); }
+  .objection.withdrawn, .objection.met { opacity: 0.8; }
+  .objection.withdrawn .point-title { text-decoration: line-through; text-decoration-color: var(--muted); }
+  .sev { font-size: 11px; font-weight: 700; text-transform: uppercase; border-radius: 6px; padding: 1px 6px; }
+  .sev.condition { background: var(--bad-soft); color: var(--bad); }
+  .sev.concern { background: var(--wait-soft); color: var(--wait); }
+  .sev.note { background: var(--card); color: var(--muted); border: 1px solid var(--line); }
+  .stat { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 6px; }
+  .stat.open { background: var(--accent-soft); color: var(--accent); }
+  .stat.met, .stat.withdrawn { background: var(--ok-soft); color: var(--ok); }
+  .where, .fix { font-size: 13.5px; margin-top: 4px; }
+  .where { color: var(--muted); }
+  .exchange { margin: 8px 0; display: grid; gap: 6px; }
+  .say { font-size: 13.5px; border-radius: 8px; padding: 6px 10px; max-width: 92%; }
+  .say.you { background: var(--author-soft); justify-self: end; }
+  .say.marquee { background: var(--marquee-soft); }
+  .say .who { font-weight: 700; font-size: 12px; margin-right: 6px; }
+  .stances { display: flex; gap: 6px; margin: 8px 0 6px; }
+  .stances button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--card); color: var(--text);
+                    border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+  .stances button.selected.Agree { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+  .stances button.selected.Disagree { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); font-weight: 600; }
+
+  /* verdicts */
+  .verdict { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; }
   .verdict.GO { background: var(--ok-soft); color: var(--ok); }
   .verdict.GO-WITH-CONDITIONS { background: var(--wait-soft); color: var(--wait); }
   .verdict.NO-GO { background: var(--bad-soft); color: var(--bad); }
-  .verdict.unclear { background: var(--bg); color: var(--muted); }
-  .failure { margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: 14px;
-             background: var(--bad-soft); color: var(--bad); }
-  .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .verdict.unclear { background: var(--sunk); color: var(--muted); }
+  .verdicts { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin: 0 0 8px; flex-wrap: wrap; }
 
-  .options { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
-  .options button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card);
-                    color: var(--text); border-radius: 8px; padding: 6px 12px; cursor: pointer; text-align: left; }
-  .options button:hover { border-color: var(--accent); }
-  .options button.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
-                             font-weight: 600; }
-  textarea, input[type="text"] { width: 100%; border: 1px solid var(--line); border-radius: 8px;
-             padding: 8px 10px; font: inherit; font-size: 14px; background: var(--bg); color: var(--text); }
-  textarea { min-height: 56px; resize: vertical; }
-  .new-idea textarea { min-height: 110px; margin-top: 8px; }
-  textarea:focus, input:focus, .options button:focus-visible, .submit:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 1px; }
-  .actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
-  .submit { font: inherit; font-size: 14px; font-weight: 600; background: var(--accent); color: #fff;
-            border: none; border-radius: 8px; padding: 7px 16px; cursor: pointer; }
-  .submit:disabled { opacity: 0.45; cursor: default; }
-  .error { color: var(--bad); font-size: 13px; }
+  /* the history of an idea */
+  .move { font-size: 13px; color: var(--muted); margin: 6px 0; }
+  .move strong { color: var(--text); }
+  details.entry { margin: 8px 0; border-left: 3px solid var(--architect); padding-left: 12px; }
+  details.entry.marquee { border-left-color: var(--marquee); }
+  details.entry.builder { border-left-color: var(--builder); }
+  details.entry > summary { cursor: pointer; font-size: 14px; font-weight: 600; }
 
+  /* the Builder's items */
+  details.record > summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+  details.record .body { border-left: 3px solid var(--line); padding-left: 12px; margin-top: 8px; }
   .answer, .reply { margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
   .answer { background: var(--wait-soft); }
   .reply { background: var(--ok-soft); }
+  .reply .body p:last-child { margin-bottom: 0; }
   .label { font-weight: 600; }
-  .when { color: var(--muted); font-size: 12px; }
-  .empty { color: var(--muted); text-align: center; margin-top: 48px; }
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text);
-           color: var(--bg); padding: 8px 16px; border-radius: 8px; font-size: 14px; opacity: 0;
-           transition: opacity 0.2s; pointer-events: none; }
-  .toast.show { opacity: 1; }
+  .new-idea textarea { min-height: 100px; margin-top: 8px; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div>
-      <h1>Attention list</h1>
-      <div class="summary" id="summary">Loading…</div>
-    </div>
-    <div>
-      <button class="refresh" id="refresh" type="button">Refresh</button>
-      <nav style="display:inline"><a href="/learn">Learn: ask the Pedagogue →</a></nav>
-    </div>
-  </header>
-  <p class="hint">Every idea starts with you, and you move it: to the Architect for a plan, to the Marquee
-    for critique, or ahead to be built. The Architect and the Marquee answer here, in a few minutes.
-    The Builder (Claude in the chat) sees your go-ahead and your other answers with your next message.</p>
-
-  <details class="new-idea" id="new-idea">
-    <summary>New idea</summary>
-    <div class="card">
-      <input type="text" id="idea-title" placeholder="Title: what should be built, in a few words">
-      <textarea id="idea-body" placeholder="The idea: what, why, and the direction it should go in"></textarea>
-      <div class="actions">
-        <button class="submit" id="idea-add" type="button">Add idea</button>
-        <span class="error" id="idea-error"></span>
-      </div>
-    </div>
-  </details>
-
-  <div id="sections"></div>
-</main>
+<div class="topbar" id="topbar"></div>
+<div class="status-line" id="status"></div>
+<main id="view"><p class="empty">Loading…</p></main>
 <div class="toast" id="toast"></div>
-
 <script src="/common.js"></script>
-<script>
-// The sections, in order: [key, heading, what each role does, open when the page first loads].
-// Ideas are grouped by stage ("stage:author" and so on), other items by kind.
-const SECTIONS = [
-  ["stage:author", "Author", "you decide what is built, and where it goes next", true],
-  ["stage:architect", "Architect", "plans what it is built with", true],
-  ["stage:marquee", "Marquee", "looks for the plan's faults", true],
-  ["stage:build", "Build", "waiting for the Builder", true],
-  ["decision", "Decisions waiting for your answer", "", true],
-  ["action", "Needs your action", "", true],
-  ["later", "When you have time", "", true],
-  ["older-record", "Older records made out of date", "", true],
-  ["not-verified", "Not verified", "", false],
-];
-const ROLE_NAMES = { author: "You", architect: "Architect", marquee: "Marquee", builder: "Builder" };
-const ENTRY_TITLES = { architect: "Architect's plan", marquee: "Marquee's review", builder: "Builder" };
-const REFRESH_SECONDS = 4;
-
-let data = { items: [], answers: {}, moves: {}, needs_comment: [] };
-let lastText = "";            // the last response from the server, to skip re-drawing when nothing changed
-const drafts = {};            // item id -> {choice, text}: picked or typed, not yet sent
-const sectionOpen = {};       // heading -> whether the author has that section open
-const recordOpen = new Set(); // ids of decisions whose full record is shown
-const entryOpen = {};         // "id:index" -> whether a thread entry is open
-
-// ---------- talking to the server ----------
-
-async function refresh(force) {
-  try {
-    const response = await fetch("/api/items", { cache: "no-store" });
-    const text = await response.text();
-    if (!response.ok) throw new Error(JSON.parse(text).error);
-    // While a role works, re-draw anyway, so its "working for n min" stays current.
-    if (text === lastText && !force && !anyRunning()) return;
-    lastText = text;
-    data = JSON.parse(text);
-    render();
-  } catch (error) {
-    document.getElementById("summary").textContent = "Cannot reach the server: " + error.message;
-  }
-}
-
-async function send(item) {
-  const draft = drafts[item.id] || {};
-  const [, problem] = item.kind === "idea"
-    ? await post("/api/move", { id: item.id, action: draft.choice || "", comment: draft.text || "" })
-    : await post("/api/answer", { id: item.id, choice: draft.choice || "", text: draft.text || "" });
-  if (problem) return problem;
-  toast(item.kind === "idea" ? sentMessage(draft.choice) : "Sent. Claude will see it with your next message.");
-  delete drafts[item.id];
-  await refresh(true);
-  return null;
-}
-
-function sentMessage(action) {
-  if (/Architect|Revise/.test(action)) return "Sent to the Architect. Its plan appears here in a few minutes.";
-  if (/Marquee/.test(action)) return "Sent to the Marquee. Its review appears here in a few minutes.";
-  if (action === "Retry") return "Started again.";
-  if (action === "Go ahead") return "Go-ahead given. The Builder sees it with your next chat message.";
-  return "Done.";
-}
-
-document.getElementById("idea-add").addEventListener("click", async () => {
-  const title = document.getElementById("idea-title");
-  const body = document.getElementById("idea-body");
-  const error = document.getElementById("idea-error");
-  const [, problem] = await post("/api/idea", { title: title.value, body: body.value });
-  if (problem) { error.textContent = problem; return; }
-  title.value = ""; body.value = ""; error.textContent = "";
-  document.getElementById("new-idea").open = false;
-  toast("Idea added under Author. Choose where it goes next.");
-  await refresh(true);
-});
-
-// While the author is typing, re-drawing the page would take away the cursor, so wait.
-setInterval(() => { if (!typing()) refresh(false); }, REFRESH_SECONDS * 1000);
-document.getElementById("refresh").addEventListener("click", () => refresh(true));
-
-// ---------- where things stand ----------
-
-function anyRunning() {
-  return data.items.some((item) => item.run && item.run.status === "running");
-}
-
-function minutesSince(time) {
-  const minutes = Math.floor((Date.now() - new Date(time).getTime()) / 60000);
-  return minutes < 1 ? "under a minute" : minutes + " min";
-}
-
-// Where an item stands, from the author's point of view: [state, label].
-function stateOf(item) {
-  if (item.kind === "idea") {
-    const run = item.run;
-    if (item.stage === "dropped") return ["done", "Dropped"];
-    if (item.stage === "done") return ["done", "Built"];
-    if (run && run.status === "running") {
-      return ["working", `${ROLE_NAMES[run.role]} working · ${minutesSince(run.started)}`];
-    }
-    if (run && run.status === "failed") return ["failed", `${ROLE_NAMES[run.role]} failed`];
-    if (item.stage === "build") {
-      return ["waiting", item.picked_up ? "The Builder is on it" : "Waiting for the Builder"];
-    }
-    return ["yours", "Your move"];
-  }
-  const answer = data.answers[item.id];
-  if (item.done) return ["done", "Done"];
-  if (answer && answer.handled) return ["replied", "Claude replied"];
-  if (answer) return ["waiting", "Waiting for Claude"];
-  return ["open", "Open"];
-}
-
-function needsAuthor(item) {
-  const state = stateOf(item)[0];
-  if (item.kind === "idea") return state === "yours" || state === "failed";
-  return ["open", "replied"].includes(state) && item.kind !== "not-verified";
-}
-
-function sectionKey(item) {
-  return item.kind === "idea" ? "stage:" + item.stage : item.kind;
-}
-
-// ---------- drawing the page ----------
-
-function render() {
-  const container = document.getElementById("sections");
-  container.innerHTML = "";
-  const open = data.items.filter((item) => !item.done);
-  const yours = open.filter(needsAuthor).length;
-  const working = open.filter((item) => stateOf(item)[0] === "working").length;
-  const waiting = open.filter((item) => stateOf(item)[0] === "waiting").length;
-  document.getElementById("summary").innerHTML =
-    `<strong>${yours}</strong> need you · <strong>${working}</strong> being worked on · ` +
-    `<strong>${waiting}</strong> waiting for Claude · updated ${new Date().toLocaleTimeString()}`;
-
-  for (const [key, heading, role, openByDefault] of SECTIONS) {
-    const items = open.filter((item) => sectionKey(item) === key);
-    if (items.length) container.append(section(heading, role, items, openByDefault));
-  }
-  const done = data.items.filter((item) => item.done);
-  if (done.length) container.append(section("Done", "", done, false));
-  if (!data.items.length) {
-    container.innerHTML = '<p class="empty">Nothing needs you right now. Add an idea above.</p>';
-  }
-}
-
-function section(heading, role, items, openByDefault) {
-  const details = element("details", "section");
-  details.open = heading in sectionOpen ? sectionOpen[heading] : openByDefault;
-  details.addEventListener("toggle", () => { sectionOpen[heading] = details.open; });
-  const summary = element("summary");
-  summary.append(heading);
-  if (role) summary.append(element("span", "role-line", "· " + role));
-  summary.append(element("span", "count", String(items.length)));
-  const yours = items.filter(needsAuthor).length;
-  if (yours && yours !== items.length) summary.append(element("span", "count yours", yours + " need you"));
-  details.append(summary);
-  for (const item of items) details.append(item.kind === "idea" ? ideaCard(item) : card(item));
-  return details;
-}
-
-function ideaCard(item) {
-  const [state, label] = stateOf(item);
-  const article = element("article", "card " + state);
-  const head = element("div", "card-head");
-  head.append(element("h3", "", item.title), element("span", "pill " + state, label));
-  article.append(head);
-  if (item.from === "builder") article.append(element("div", "from", "Proposed by the Builder"));
-  if (item.body) article.append(markdownBlock(item.body));
-
-  if (item.thread.length) article.append(thread(item));
-  if (item.run && item.run.status === "failed") {
-    article.append(element("div", "failure", "The run failed: " + item.run.error));
-  }
-  if (item.stage === "build") {
-    article.append(element("p", "note", item.picked_up
-      ? "The Builder has picked this up."
-      : "The Builder sees your go-ahead with your next message in the chat."));
-  } else if (!item.done) {
-    article.append(ideaForm(item, state));
-  }
-  return article;
-}
-
-function thread(item) {
-  const box = element("div", "thread");
-  // The newest answer from a role is open by default; earlier ones are one click away.
-  let lastRoleEntry = -1;
-  item.thread.forEach((entry, index) => { if (entry.role !== "author") lastRoleEntry = index; });
-  item.thread.forEach((entry, index) => {
-    if (entry.role === "author") {
-      const line = element("div", "move");
-      line.innerHTML = `You chose <strong>${escapeHtml(entry.action)}</strong>` +
-        (entry.text ? `: <span class="said">${inline(entry.text)}</span>` : "") +
-        ` <span class="when">${escapeHtml(entry.at)}</span>`;
-      box.append(line);
-      return;
-    }
-    const details = element("details", "entry " + entry.role);
-    const key = item.id + ":" + index;
-    details.open = key in entryOpen ? entryOpen[key] : index === lastRoleEntry;
-    details.addEventListener("toggle", () => { entryOpen[key] = details.open; });
-    const summary = element("summary", "", ENTRY_TITLES[entry.role] || entry.role);
-    if (entry.verdict) {
-      summary.append(element("span", "verdict " + entry.verdict.replace(/ /g, "-"), entry.verdict));
-    }
-    summary.append(" ", element("span", "when", entry.at));
-    details.append(summary, markdownBlock(entry.text));
-    box.append(details);
-  });
-  return box;
-}
-
-// The moves the idea's stage offers, the comment box and the Send button.
-function ideaForm(item, state) {
-  let actions = Object.keys(data.moves[item.stage] || {});
-  if (state === "working") actions = ["Drop"];
-  if (state === "failed") actions = ["Retry", ...actions];
-  const needsComment = new Set(data.needs_comment);
-  return form(item, actions, (draft) => needsComment.has(draft.choice)
-    ? "Say what to change (needed for " + draft.choice + ")"
-    : "Comment (optional): it goes to the next role with the idea");
-}
-
-function card(item) {
-  const [state, label] = stateOf(item);
-  const answer = data.answers[item.id];
-  const article = element("article", "card " + state);
-
-  const head = element("div", "card-head");
-  head.append(element("h3", "", item.title), element("span", "pill " + state, label));
-  article.append(head);
-
-  if (item.kind === "decision") {
-    // Show the record's "Decision" part; the whole record is one click away.
-    const decision = sectionOf(item.body, "Decision");
-    if (decision) article.append(markdownBlock(decision));
-    const record = element("details", "record");
-    record.open = recordOpen.has(item.id);
-    record.addEventListener("toggle", () => {
-      record.open ? recordOpen.add(item.id) : recordOpen.delete(item.id);
-    });
-    record.append(element("summary", "", "Read the whole record"), markdownBlock(item.body));
-    article.append(record);
-  } else if (item.body) {
-    article.append(markdownBlock(item.body));
-  }
-
-  if (answer) {
-    const box = element("div", "answer");
-    box.innerHTML = `<span class="label">Your answer:</span> ${escapeHtml(answer.choice || "")}` +
-      (answer.text ? ` — ${escapeHtml(answer.text)}` : "") +
-      ` <span class="when">${escapeHtml(answer.at || "")}</span>`;
-    article.append(box);
-    if (answer.reply) {
-      const reply = element("div", "reply");
-      reply.innerHTML = `<span class="label">Claude:</span> ${inline(answer.reply)}`;
-      article.append(reply);
-    }
-  }
-
-  if (!item.done) {
-    const options = item.options || [];
-    article.append(form(item, options, () => options.length ? "Comment (optional)" : "Your answer",
-                        answer ? "Send new answer" : "Send"));
-  }
-  return article;
-}
-
-// Option buttons, a comment box and a Send button. `placeholder` gives the comment
-// box's hint for the current draft.
-function form(item, options, placeholder, sendLabel) {
-  const draft = drafts[item.id] || (drafts[item.id] = { choice: "", text: "" });
-  if (draft.choice && !options.includes(draft.choice)) draft.choice = "";
-  const wrapper = element("div");
-  const sendButton = element("button", "submit", sendLabel || "Send");
-  sendButton.type = "button";
-  const comment = element("textarea");
-  const update = () => {
-    sendButton.disabled = item.kind === "idea" ? !draft.choice : !draft.choice && !draft.text.trim();
-    comment.placeholder = placeholder(draft);
-  };
-
-  if (options.length) {
-    const row = element("div", "options");
-    for (const option of options) {
-      const button = element("button", draft.choice === option ? "selected" : "", option);
-      button.type = "button";
-      button.addEventListener("click", () => {
-        draft.choice = draft.choice === option ? "" : option;
-        for (const other of row.children) {
-          other.classList.toggle("selected", other.textContent === draft.choice);
-        }
-        update();
-      });
-      row.append(button);
-    }
-    wrapper.append(row);
-  }
-
-  comment.value = draft.text;
-  comment.addEventListener("input", () => { draft.text = comment.value; update(); });
-  wrapper.append(comment);
-
-  const actions = element("div", "actions");
-  const error = element("span", "error");
-  sendButton.addEventListener("click", async () => {
-    sendButton.disabled = true;
-    let problem;
-    try {
-      problem = await send(item);
-    } catch (failure) {
-      problem = "Could not reach the server: " + failure.message;
-    }
-    if (problem) { error.textContent = problem; update(); }
-  });
-  actions.append(sendButton, error);
-  wrapper.append(actions);
-  update();
-  return wrapper;
-}
-
-// ---------- small helpers (the rest are in /common.js) ----------
-
-// The text under "## <name>" in a record, up to the next "## " heading.
-function sectionOf(markdown, name) {
-  const match = markdown.match(new RegExp("\\n## " + name + "\\n([\\s\\S]*?)(?=\\n## |$)"));
-  return match ? match[1].trim() : "";
-}
-
-refresh(true);
-</script>
+<script src="/attention.js"></script>
 </body>
 </html>

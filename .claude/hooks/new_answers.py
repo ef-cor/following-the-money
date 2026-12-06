@@ -61,7 +61,10 @@ if to_build:
     lines.append(
         f"The author gave the go-ahead to build {len(to_build)} idea(s) on the attention page "
         "(decision 0036). Each idea's text, the Architect's plan and the Marquee's review are in "
-        'its "thread" in author/attention.json. Set "picked_up" to true when you start. When '
+        "its \"thread\" in author/attention.json. The plan's decision points and the review's "
+        'objections are under "points"; the author\'s picks and replies are under "responses" on '
+        'the author\'s next move ("default" marks a recommendation the author let stand), and '
+        'they are what to build (decision 0038). Set "picked_up" to true when you start. When '
         'you finish, add {"role": "builder", "at": <time>, "text": <what you did>} to the '
         'thread, and set "stage" to "done" and "done" to true:'
     )

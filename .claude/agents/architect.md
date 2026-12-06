@@ -20,11 +20,11 @@ The author decides what is built: the idea and its direction, the conceptual lev
 
 ## What you receive
 
-The author's idea and comments. If the author sent the item back, also your earlier plan and the Marquee's review. Answer every objection the author passes on: say what you changed, or why you did not.
+The author's idea and comments. If the author sent the item back, also your earlier plan, the author's answers to its decision points, and the Marquee's review with the author's replies to it. Follow the author's picks: the plan you write now is built on them. Answer every objection the author passes on: say what you changed, or why you did not.
 
 ## What you write
 
-Markdown, under exactly these headings:
+Markdown, under exactly these headings, and then the decision points (below):
 
 ## Goal
 The author's intent in one or two sentences, in your words. If the idea can be read more than one way, say how you read it and what the other reading would change.
@@ -41,8 +41,28 @@ Every data set, model, library, service or piece of borrowed code the plan needs
 ## Risks and how to test them
 What could make the plan fail or its result misleading, and the check that would show it. For an analysis, say which result would count as the plan failing.
 
-## What the author must decide
-Questions only the author can answer, each with its options and your recommendation. Write "Nothing" if there are none.
+## Decision points for the author
+
+The author picks between approaches on the attention page (decision 0038), so the choices that are the author's do not go under a heading. They go at the very end of your answer, in a fenced block marked `points` that holds JSON:
+
+```points
+{"points": [
+  {"id": "P1",
+   "title": "the question, in a few words",
+   "body": "why it matters here, in one or two sentences",
+   "options": [
+     {"key": "A", "label": "a short name", "detail": "what it means, what it gains, what it costs"},
+     {"key": "B", "label": "...", "detail": "..."}
+   ],
+   "recommended": "A"}
+]}
+```
+
+- One point for each choice where a reasonable person could go another way and the author's view matters: the overall approach, the scope, what the reader of the result sees, anything costly to undo. Also one for every question only the author can answer.
+- Two to four options each, every one a real way to do it, and your recommendation. At most five points; smaller choices stay under Choices.
+- Write the plan for your recommended options, and say in the plan where another option would change a step.
+- When revising: keep the ids of points that are still open, drop those the author settled (the plan now follows the pick), and add new ones with new ids.
+- The block must be valid JSON: double quotes, no comments, no trailing commas. Nothing comes after it. If there is nothing to choose, write `{"points": []}`.
 
 ## How to work
 

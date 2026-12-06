@@ -16,6 +16,10 @@ What a role run may do is decided here, not left to the agent file alone:
 
 The model and effort come from the agent file's front matter, so that file is
 the only place they are set.
+
+The run's output is read as it arrives (stream-json: one JSON event per line),
+so that the page can show what the role is doing while it works: each file it
+reads and each search it makes is passed to `on_activity` as a short sentence.
 """
 
 import json
@@ -23,8 +27,12 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
+import threading
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENTS = ROOT / ".claude" / "agents"
@@ -160,8 +168,11 @@ def build_command(claude: Path, agent: Agent) -> list[str]:
         "--permission-prompts",
         "none",
         "--no-session-persistence",
+        # One JSON event per line as the run goes, so its progress can be shown.
+        # Print mode needs --verbose for this format.
         "--output-format",
-        "json",
+        "stream-json",
+        "--verbose",
     ]
 
 
@@ -173,46 +184,137 @@ def role_environment(role: str, environ: dict[str, str] | None = None) -> dict[s
     return clean
 
 
+def describe_tool(name: str, tool_input: dict[str, Any]) -> str:
+    """One short sentence for the page saying what a tool call does, such as "Reading model.py".
+
+    Paths are shortened to the part inside the project, so the page does not show
+    the folder the project happens to live in.
+    """
+
+    def short(path: object) -> str:
+        text = str(path or "")
+        for prefix in (str(ROOT) + os.sep, str(ROOT).replace("\\", "/") + "/"):
+            if text.lower().startswith(prefix.lower()):
+                return text[len(prefix) :]
+        return text
+
+    if name == "Read":
+        return f"Reading {short(tool_input.get('file_path'))}"
+    if name == "Grep":
+        where = short(tool_input.get("path")) or "the project"
+        return f"Searching {where} for “{tool_input.get('pattern', '')}”"
+    if name == "Glob":
+        return f"Listing files matching {tool_input.get('pattern', '')}"
+    if name == "WebSearch":
+        return f"Searching the web for “{tool_input.get('query', '')}”"
+    if name == "WebFetch":
+        return f"Reading the web page {tool_input.get('url', '')}"
+    return f"Using {name}"
+
+
+def read_stream(lines: Iterable[str], on_activity: Callable[[str], None] | None = None) -> str:
+    """Read a run's stream-json output and return its answer.
+
+    Every tool call on the way is passed to `on_activity` as a sentence from
+    describe_tool. The answer is the `result` of the last event of type "result".
+    Lines that are not JSON are skipped (the program may print a warning).
+    Raises RoleError when there is no result event, or it reports an error or
+    an empty answer.
+    """
+    result: dict[str, Any] | None = None
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        if event.get("type") == "result":
+            result = event
+        elif event.get("type") == "assistant" and on_activity is not None:
+            for part in event.get("message", {}).get("content", []):
+                if isinstance(part, dict) and part.get("type") == "tool_use":
+                    on_activity(describe_tool(str(part.get("name")), part.get("input") or {}))
+    if result is None:
+        raise RoleError("Claude Code ended without an answer.")
+    answer = str(result.get("result") or "").strip()
+    if result.get("is_error") or not answer:
+        raise RoleError(f"Claude Code reported an error: {answer or result.get('subtype')}")
+    return answer
+
+
 def run_role(
     role: str,
     prompt: str,
     timeout: float = TIMEOUT_SECONDS,
     claude: Path | None = None,
     agents_folder: Path = AGENTS,
+    on_activity: Callable[[str], None] | None = None,
 ) -> str:
     """Run one role on one prompt and return its answer as Markdown text.
 
     Runs in the project folder, so the role reads the repository and its
     CLAUDE.md. Blocks until the answer arrives; the attention page calls it in a
-    background thread. Raises RoleError if the program is missing, the run fails
-    or takes longer than `timeout` seconds, or the answer is empty.
+    background thread. `on_activity` receives a sentence for each tool call while
+    the run goes (see read_stream). Raises RoleError if the program is missing,
+    the run fails or takes longer than `timeout` seconds, or the answer is empty.
     """
     command = build_command(claude or find_claude(), read_agent(role, agents_folder))
-    try:
-        done = subprocess.run(
-            command,
-            input=prompt,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-            cwd=ROOT,
-            env=role_environment(role),
-            check=False,
-        )
-    except FileNotFoundError as error:
-        raise RoleError(f"Claude Code is not at {command[0]}.") from error
-    except subprocess.TimeoutExpired as error:
-        raise RoleError(f"No answer after {timeout / 60:.0f} minutes.") from error
-    if done.returncode != 0:
-        detail = (done.stderr or done.stdout).strip()[-1000:]
-        raise RoleError(f"Claude Code stopped with exit code {done.returncode}: {detail}")
-    try:
-        result = json.loads(done.stdout)
-    except json.JSONDecodeError as error:
-        raise RoleError(f"Claude Code's answer was not JSON: {done.stdout[:300]}") from error
-    answer = str(result.get("result") or "").strip()
-    if result.get("is_error") or not answer:
-        raise RoleError(f"Claude Code reported an error: {answer or result.get('subtype')}")
-    return answer
+    # Error messages go to a file rather than a pipe: a pipe nobody reads while
+    # the output is being read could fill up and stall the run.
+    with tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as errors:
+        try:
+            process = subprocess.Popen(
+                command,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=errors,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                cwd=ROOT,
+                env=role_environment(role),
+            )
+        except FileNotFoundError as error:
+            raise RoleError(f"Claude Code is not at {command[0]}.") from error
+        timed_out = threading.Event()
+
+        def stop() -> None:
+            timed_out.set()
+            process.kill()
+
+        timer = threading.Timer(timeout, stop)
+        timer.start()
+        output: list[str] = []  # every line, for the error message if the run fails
+
+        def lines(stream: Iterable[str]) -> Iterable[str]:
+            for line in stream:
+                output.append(line)
+                yield line
+
+        answer, problem = "", None
+        try:
+            if process.stdin is None or process.stdout is None:
+                raise RoleError("Claude Code was started without its input and output.")
+            try:
+                process.stdin.write(prompt)
+                process.stdin.close()
+            except OSError:
+                pass  # the program ended early; its exit code below says why
+            try:
+                answer = read_stream(lines(process.stdout), on_activity)
+            except RoleError as error:
+                problem = error
+            process.wait()
+        finally:
+            timer.cancel()
+        # The most basic failure first: a timeout or a crash explains a missing answer.
+        if timed_out.is_set():
+            raise RoleError(f"No answer after {timeout / 60:.0f} minutes.")
+        if process.returncode != 0:
+            errors.seek(0)
+            detail = (errors.read() or "".join(output)).strip()[-1000:]
+            raise RoleError(f"Claude Code stopped with exit code {process.returncode}: {detail}")
+        if problem is not None:
+            raise problem
+        return answer

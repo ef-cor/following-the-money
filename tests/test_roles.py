@@ -1,9 +1,10 @@
 """Tests for tools/roles.py, which runs the Architect, the Marquee and the Pedagogue.
 
 No test starts Claude Code. Where a run is needed, a small Python script takes
-its place: it reads the prompt and prints the JSON that `claude -p` would print.
+its place: it reads the prompt and prints the JSON events that `claude -p` would print.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -71,6 +72,8 @@ def test_the_command_gives_no_way_to_write_or_reach_connectors() -> None:
     assert "--strict-mcp-config" in command
     assert command[command.index("--permission-prompts") + 1] == "none"
     assert command[command.index("--model") + 1] == "claude-opus-5-5"
+    assert command[command.index("--output-format") + 1] == "stream-json"
+    assert "--verbose" in command, "print mode streams only with --verbose"
 
 
 def test_a_role_run_drops_the_parent_session_and_sets_fm_role() -> None:
@@ -91,9 +94,14 @@ if mode == "slow":
 if mode == "crash":
     print("something broke", file=sys.stderr)
     sys.exit(3)
+print("a warning that is not JSON")
+read = {"type": "tool_use", "name": "Read", "input": {"file_path": "CLAUDE.md"}}
+print(json.dumps({"type": "assistant", "message": {"content": [read]}}), flush=True)
+if mode == "silent":
+    sys.exit(0)
 error = mode == "error"
 answer = "" if error else os.environ["FM_ROLE"] + " read: " + prompt
-print(json.dumps({"is_error": error, "result": answer, "subtype": "success"}))
+print(json.dumps({"type": "result", "is_error": error, "result": answer, "subtype": "success"}))
 """
 
 
@@ -106,9 +114,34 @@ def fake_claude(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.usefixtures("fake_claude")
-def test_a_run_returns_the_answer_and_runs_as_the_role() -> None:
-    answer = roles.run_role("architect", "the idea", claude=Path("unused"))
+def test_a_run_returns_the_answer_runs_as_the_role_and_reports_its_steps() -> None:
+    steps: list[str] = []
+    answer = roles.run_role(
+        "architect", "the idea", claude=Path("unused"), on_activity=steps.append
+    )
     assert answer == "architect read: the idea"
+    assert steps == ["Reading CLAUDE.md"], "each tool call is reported while the run goes"
+
+
+def test_tool_calls_are_described_in_words_with_paths_inside_the_project() -> None:
+    inside = str(roles.ROOT / "following_money" / "model.py")
+    assert roles.describe_tool("Read", {"file_path": inside}) == (
+        f"Reading following_money{os.sep}model.py"
+    )
+    assert roles.describe_tool("WebSearch", {"query": "M2"}) == "Searching the web for “M2”"
+    assert roles.describe_tool("Grep", {"pattern": "alpha"}) == "Searching the project for “alpha”"
+    assert roles.describe_tool("Other", {}) == "Using Other"
+
+
+def test_the_answer_is_the_last_result_event() -> None:
+    lines = [
+        "not json",
+        '{"type": "system", "subtype": "init"}',
+        '{"type": "result", "is_error": false, "result": " The plan. "}',
+    ]
+    assert roles.read_stream(lines) == "The plan."
+    with pytest.raises(roles.RoleError, match="without an answer"):
+        roles.read_stream(lines[:2])
 
 
 @pytest.mark.usefixtures("fake_claude")
@@ -117,6 +150,7 @@ def test_a_run_returns_the_answer_and_runs_as_the_role() -> None:
     [
         ("crash", "exit code 3: something broke"),
         ("error", "reported an error"),
+        ("silent", "without an answer"),
         ("slow", "No answer"),
     ],
 )

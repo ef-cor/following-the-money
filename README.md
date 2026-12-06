@@ -17,7 +17,7 @@ The project asks how global liquidity and six asset classes have grown since 200
 | `CLAUDE.md` | Standing instructions for the coding agent |
 | `following_money/` | The core model: data, inputs, the ridge regression, the month-by-month test and its measures |
 | `results/` | The model's outputs: the measures of experiment E001 and the latest prediction |
-| `tools/` | The attention page, where the author moves ideas through the Architect and the Marquee and answers the agent; the Pedagogue's page; the runner that starts the roles |
+| `tools/` | The role pages, where the author moves ideas through the Architect and the Marquee, picks between the Architect's options, argues with the Marquee and answers the agent; the Pedagogue's page; the runner that starts the roles |
 | `.claude/` | Agent tooling: hooks, permissions, skills, two reviewer subagents and the three role agents (Architect, Marquee, Pedagogue) |
 | `tests/` | Tests, including checks that the knowledge repo is consistent |
 | `docs/` | Course material: the assessment brief and the original project outline |
@@ -43,17 +43,19 @@ Work moves through four roles (decision 0036):
 - the **Marquee** looks for the plan's faults;
 - the **Pedagogue** answers the author's questions.
 
-The coding agent, the Builder, builds only what the author has given the go-ahead. Everything happens on a local web page. Start it with
+The coding agent, the Builder, builds only what the author has given the go-ahead. Everything happens on local web pages, one per role (decision 0038). Start them with
 
 ```
 uv run python tools/attention_app.py
 ```
 
-It opens http://127.0.0.1:8765.
+It opens http://127.0.0.1:8765, the author's page; tabs lead to the others.
 
-- **Ideas.** Write an idea there, then send it to the Architect, to the Marquee, or ahead to be built. The Architect and the Marquee are Claude Code agents, which the page runs in the background (decision 0037); their answers appear on the page.
-- **Answers to the agent.** Answer its other questions and proposed decisions by picking an option or writing an answer; the agent sees them with your next message.
-- **The Pedagogue** is at http://127.0.0.1:8765/learn.
+- **You** (`/`): what waits for you on every page, new ideas, and where every idea stands. Send an idea to the Architect, to the Marquee, or ahead to be built.
+- **Architect** (`/architect`): what it is reading while it plans, then its plan, whose choices come as options to pick. The Architect and the Marquee are Claude Code agents, which the server runs in the background (decision 0037).
+- **Marquee** (`/marquee`): its verdict and objections. Agree or disagree with any objection and say why; it answers each reply and gives its verdict again.
+- **Builder** (`/builder`): ideas with the go-ahead, and the agent's questions and proposed decisions. Answer by picking an option or writing; the agent sees it with your next message.
+- **Pedagogue** (`/learn`): ask about any part of the project.
 
 Each person's list and questions are kept in their own `author/` folder, which is not committed.
 

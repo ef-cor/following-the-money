@@ -3,101 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learn · Following the money</title>
+<title>Pedagogue · Following the money</title>
+<link rel="stylesheet" href="/common.css">
 <style>
-  :root {
-    color-scheme: light dark;
-    --bg: #f5f6f8; --card: #ffffff; --text: #1c2230; --muted: #5f6878; --line: #dde1e8;
-    --accent: #2f5bd3; --accent-soft: #e8eefc;
-    --wait: #8a5a00; --wait-soft: #fbf0d9;
-    --ok: #1d6f46; --ok-soft: #e1f3e8;
-    --bad: #b3261e; --bad-soft: #fbe4e2;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121519; --card: #1b1f26; --text: #e6e9ef; --muted: #9aa3b2; --line: #2c323c;
-      --accent: #84a6ff; --accent-soft: #222b3f;
-      --wait: #f0b65e; --wait-soft: #33291a;
-      --ok: #6fd29e; --ok-soft: #1b2d24;
-      --bad: #ff8a80; --bad-soft: #3a1f1d;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 880px; margin: 0 auto; padding: 28px 18px 80px; }
-  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-  h1 { font-size: 22px; margin: 0; }
+  /* Only what this page uses; the rest is in /common.css. */
   h2 { font-size: 16px; margin: 28px 0 12px; display: flex; align-items: center; gap: 8px; }
-  nav a { color: var(--accent); font-size: 14px; }
-  .summary { color: var(--muted); margin-top: 4px; }
-  .hint { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
-  .count { font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent);
-           border-radius: 999px; padding: 1px 8px; }
-
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-          padding: 16px 18px; margin-bottom: 12px; }
-  .card.thinking { border-left: 4px solid var(--accent); }
-  .card.failed { border-left: 4px solid var(--bad); }
-  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .card h3 { font-size: 15px; margin: 0 0 6px; }
-  .pill { font-size: 12px; font-weight: 600; white-space: nowrap; border-radius: 999px; padding: 2px 9px; }
-  .pill.thinking { background: var(--accent-soft); color: var(--accent); }
-  .pill.answered { background: var(--ok-soft); color: var(--ok); }
-  .pill.failed { background: var(--bad-soft); color: var(--bad); }
-  .when { color: var(--muted); font-size: 12px; }
+  .summary { color: var(--muted); margin-top: 10px; font-size: 13px; }
+  .card textarea { min-height: 70px; }
   .note-link { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .note-link a { color: var(--accent); cursor: pointer; }
-  .failure { margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: 14px;
-             background: var(--bad-soft); color: var(--bad); }
-
   details.answer > summary, details.note > summary { cursor: pointer; color: var(--accent); font-size: 14px; }
   details.note { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
                  padding: 12px 18px; margin-bottom: 8px; }
   details.note > summary { font-weight: 600; color: var(--text); font-size: 15px; }
-  details.note.flash { outline: 2px solid var(--accent); }
   .body { margin-top: 8px; }
-  .body p { margin: 0 0 8px; }
-  .body ul { margin: 0 0 8px; padding-left: 20px; }
-  .body li.numbered { list-style: none; margin-left: -20px; }
-  .body h4 { font-size: 14px; margin: 14px 0 4px; }
-  .body pre { font-size: 12px; overflow-x: auto; background: var(--bg); padding: 8px; border-radius: 6px; }
-  code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--bg);
-         padding: 1px 4px; border-radius: 4px; }
-
-  textarea, input[type="search"] { width: 100%; border: 1px solid var(--line); border-radius: 8px;
-             padding: 8px 10px; font: inherit; font-size: 14px; background: var(--bg); color: var(--text); }
-  textarea { min-height: 70px; resize: vertical; }
-  textarea:focus, input:focus, .submit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
-  .submit { font: inherit; font-size: 14px; font-weight: 600; background: var(--accent); color: #fff;
-            border: none; border-radius: 8px; padding: 7px 16px; cursor: pointer; }
-  .submit.quiet { background: none; color: var(--accent); border: 1px solid var(--line); }
-  .submit:disabled { opacity: 0.45; cursor: default; }
-  .error { color: var(--bad); font-size: 13px; }
   .hit { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .hit:last-child { border-bottom: none; }
   .hit .kind { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
   .hit mark { background: var(--wait-soft); color: inherit; }
-  .empty { color: var(--muted); font-size: 14px; }
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text);
-           color: var(--bg); padding: 8px 16px; border-radius: 8px; font-size: 14px; opacity: 0;
-           transition: opacity 0.2s; pointer-events: none; }
-  .toast.show { opacity: 1; }
+  .search-card { margin-top: 12px; }
 </style>
 </head>
 <body>
+<div class="topbar" id="topbar"></div>
 <main>
-  <header>
-    <div>
-      <h1>Learn</h1>
+  <section class="role-head" style="--role: var(--pedagogue)">
+    <div class="role-mark">P</div>
+    <div class="role-text">
+      <h1>Pedagogue <span class="tagline">teaches you the project</span></h1>
+      <p>Ask the Pedagogue about any concept, tool or piece of code in the project. It reads the code, the knowledge repo and the web, and answers in a minute or two. Each answer adds to a concept note, so the notes below grow into your study guide for the Q&amp;A. Everything here stays on your computer (author/pedagogue.db).</p>
       <div class="summary" id="summary">Loading…</div>
     </div>
-    <nav><a href="/">← Attention list</a></nav>
-  </header>
-  <p class="hint">Ask the Pedagogue about any concept, tool or piece of code in the project. It reads the code,
-    the knowledge repo and the web, and answers in a minute or two. Each answer adds to a concept note, so the notes
-    below grow into your study guide for the Q&amp;A. Everything here stays on your computer (author/pedagogue.db).</p>
+  </section>
 
   <div class="card">
     <textarea id="question" placeholder="For example: why does the model use a ridge regression, and what happens if alpha changes?"></textarea>
@@ -107,7 +44,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card search-card">
     <input type="search" id="search" placeholder="Search the notes and earlier answers">
     <div id="hits"></div>
   </div>
@@ -133,6 +70,8 @@ async function refresh(force) {
     const response = await fetch("/api/learn", { cache: "no-store" });
     const text = await response.text();
     if (!response.ok) throw new Error(JSON.parse(text).error);
+    const thinking = JSON.parse(text).questions.filter((q) => q.status === "thinking").length;
+    refreshTopbar("pedagogue", { pedagogue: { needs_you: 0, working: thinking } });
     if (text === lastText && !force) return;
     lastText = text;
     data = JSON.parse(text);
@@ -278,6 +217,7 @@ function showAnswer(id) {
   if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+drawTopbar("pedagogue");
 refresh(true);
 </script>
 </body>

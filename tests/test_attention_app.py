@@ -1,4 +1,4 @@
-"""Tests for the attention page's server, tools/attention_app.py (decisions 0029 and 0036).
+"""Tests for the attention pages' server, tools/attention_app.py (decisions 0029, 0036, 0038).
 
 Every test works on scratch files, except the last, which checks the author's
 real author/attention.json when it exists. No test starts Claude Code: role runs
@@ -9,7 +9,7 @@ import json
 import threading
 import urllib.error
 import urllib.request
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -170,7 +170,7 @@ def test_a_role_answer_lands_in_the_thread_with_the_verdict(files: tuple[Path, P
     moved = attention_app.move(item_id, "Send to Marquee", "", attention)
     prompts: list[tuple[str, str]] = []
 
-    def marquee(role: str, prompt: str) -> str:
+    def marquee(role: str, prompt: str, on_activity: Callable[[str], None] | None = None) -> str:
         prompts.append((role, prompt))
         return "Verdict: NO-GO\n\n## Summary\n\nToo big."
 
@@ -188,7 +188,7 @@ def test_a_failed_run_is_shown_and_can_be_retried(files: tuple[Path, Path]) -> N
     item_id = attention_app.create_idea("Briefing", "", attention)["id"]
     moved = attention_app.move(item_id, "Send to Architect", "", attention)
 
-    def broken(role: str, prompt: str) -> str:
+    def broken(role: str, prompt: str, on_activity: Callable[[str], None] | None = None) -> str:
         raise RuntimeError("Claude Code was not found.")
 
     attention_app.run_in_background(moved, attention, broken).join(timeout=10)
@@ -252,6 +252,222 @@ def test_the_verdict_is_read_from_the_first_line(answer: str, verdict: str) -> N
     assert attention_app.verdict_of(answer) == verdict
 
 
+# ---------- the roles' points and the author's answers (decision 0038) ----------
+
+PLAN = """## Goal
+
+A report.
+
+```points
+{"points": [
+  {"id": "P1", "title": "Where it lives", "body": "Who opens it.",
+   "options": [{"key": "A", "label": "A file", "detail": "simple"},
+               {"key": "B", "label": "A web site"}],
+   "recommended": "A"},
+  {"id": "P2", "title": "Show the shares?",
+   "options": [{"key": "A", "label": "Yes"}, {"key": "B", "label": "No"}],
+   "recommended": "Z"},
+  {"title": "no id"}
+]}
+```
+"""
+
+REVIEW = """Verdict: GO WITH CONDITIONS
+
+## Summary
+
+Mostly fine.
+
+```points
+[{"id": "O1", "title": "Stale text", "severity": "Condition", "status": "open", "fix": "Compute it."},
+ {"id": "O2", "title": "Too long", "severity": "huge", "status": "???"}]
+```
+"""
+
+
+def test_an_architects_points_are_read_from_its_block() -> None:
+    text, points, problem = attention_app.parse_points(PLAN, "architect")
+    assert text == "## Goal\n\nA report.", "the block leaves the text; the page shows it as cards"
+    assert [point["id"] for point in points] == ["P1", "P2"]
+    assert points[0]["options"][1] == {"key": "B", "label": "A web site", "detail": ""}
+    assert points[0]["recommended"] == "A"
+    assert "recommended" not in points[1], "a recommendation that names no option is dropped"
+    assert problem == "1 point(s) could not be read and are left out."
+
+
+def test_a_marquees_objections_get_a_known_severity_and_status() -> None:
+    _, points, problem = attention_app.parse_points(REVIEW, "marquee")
+    assert [(p["severity"], p["status"]) for p in points] == [
+        ("condition", "open"),
+        ("concern", "open"),
+    ]
+    assert points[0]["fix"] == "Compute it." and not problem
+
+
+@pytest.mark.parametrize(
+    ("answer", "problem"),
+    [
+        ("Just text.", ""),
+        ("Text.\n\n```points\n{not json\n```", "could not be read"),
+        ('Text.\n\n```points\n{"points": "none"}\n```', "no list"),
+    ],
+)
+def test_an_answer_without_readable_points_keeps_all_its_text(answer: str, problem: str) -> None:
+    text, points, found = attention_app.parse_points(answer, "architect")
+    assert (text, points) == (answer, [])
+    assert problem in found and bool(found) == bool(problem)
+
+
+def answered_plan(attention: Path) -> str:
+    """An idea whose plan, with two points, is waiting for the author. Returns its id."""
+    item_id = str(attention_app.create_idea("Report", "", attention)["id"])
+    run = attention_app.move(item_id, "Send to Architect", "", attention)["run"]
+    attention_app.finish_run(item_id, run["id"], PLAN, "", attention)
+    return item_id
+
+
+def test_a_finished_run_keeps_its_points_and_the_verdict(files: tuple[Path, Path]) -> None:
+    attention, _ = files
+    item_id = answered_plan(attention)
+    plan = idea(attention, item_id)["thread"][-1]
+    assert [point["id"] for point in plan["points"]] == ["P1", "P2"]
+    assert plan["points_problem"].startswith("1 point")
+    run = attention_app.move(item_id, "Send to Marquee", "", attention)["run"]
+    attention_app.finish_run(item_id, run["id"], REVIEW, "", attention)
+    review = idea(attention, item_id)["thread"][-1]
+    assert review["verdict"] == "GO WITH CONDITIONS"
+    assert [point["id"] for point in review["points"]] == ["O1", "O2"]
+
+
+def test_the_author_answers_points_one_by_one(files: tuple[Path, Path]) -> None:
+    attention, _ = files
+    item_id = answered_plan(attention)
+    attention_app.respond(item_id, "P1", "B", " a site ", attention)
+    saved = attention_app.respond(item_id, "P2", "", "Only the ranking.", attention)
+    assert saved["P1"]["choice"] == "B" and saved["P1"]["text"] == "a site"
+    assert saved["P2"] == {"choice": "", "text": "Only the ranking.", "at": saved["P2"]["at"]}
+    assert "P2" not in attention_app.respond(item_id, "P2", "", " ", attention), "taken back"
+    with pytest.raises(ValueError, match="not an option"):
+        attention_app.respond(item_id, "P1", "Agree", "", attention)
+    with pytest.raises(ValueError, match="no point"):
+        attention_app.respond(item_id, "P9", "A", "", attention)
+
+
+def test_points_cannot_be_answered_while_a_role_works(files: tuple[Path, Path]) -> None:
+    attention, _ = files
+    item_id = attention_app.create_idea("Report", "", attention)["id"]
+    with pytest.raises(ValueError, match="no plan or review"):
+        attention_app.respond(item_id, "P1", "A", "", attention)
+    attention_app.move(item_id, "Send to Architect", "", attention)
+    with pytest.raises(ValueError, match="no plan or review"):
+        attention_app.respond(item_id, "P1", "A", "", attention)
+
+
+def test_moving_on_carries_the_answers_and_lets_the_recommendation_stand(
+    files: tuple[Path, Path],
+) -> None:
+    attention, _ = files
+    item_id = answered_plan(attention)
+    attention_app.respond(item_id, "P2", "B", "", attention)
+    moved = attention_app.move(item_id, "Send to Marquee", "", attention)
+    carried = moved["thread"][-1]["responses"]
+    assert carried["P1"] == {"choice": "A", "text": "", "default": True}
+    assert carried["P2"]["choice"] == "B" and "default" not in carried["P2"]
+    assert "responses" not in moved, "the answers left with the move"
+
+
+def test_revise_and_reply_need_a_comment_or_an_answer(files: tuple[Path, Path]) -> None:
+    attention, _ = files
+    item_id = answered_plan(attention)
+    with pytest.raises(ValueError, match="Write a comment or answer a point"):
+        attention_app.move(item_id, "Revise", "", attention)
+    attention_app.respond(item_id, "P1", "B", "", attention)
+    assert attention_app.move(item_id, "Revise", "", attention)["stage"] == "architect"
+
+    item_id = attention_app.create_idea("Check", "", attention)["id"]
+    run = attention_app.move(item_id, "Send to Marquee", "", attention)["run"]
+    attention_app.finish_run(item_id, run["id"], REVIEW, "", attention)
+    with pytest.raises(ValueError, match="Write a comment or answer a point"):
+        attention_app.move(item_id, "Reply to Marquee", "", attention)
+    attention_app.respond(item_id, "O1", "Disagree", "It is computed already.", attention)
+    replied = attention_app.move(item_id, "Reply to Marquee", "", attention)
+    assert replied["run"]["role"] == "marquee"
+    assert replied["thread"][-1]["responses"]["O1"]["choice"] == "Disagree"
+
+
+def test_the_marquee_is_asked_to_reason_with_the_authors_replies() -> None:
+    _, plan_points, _ = attention_app.parse_points(PLAN, "architect")
+    _, objections, _ = attention_app.parse_points(REVIEW, "marquee")
+    item = {
+        "title": "Report",
+        "body": "",
+        "thread": [
+            {"role": "author", "at": "t1", "action": "Send to Architect", "text": ""},
+            {"role": "architect", "at": "t2", "text": "PLAN", "points": plan_points},
+            {
+                "role": "author",
+                "at": "t3",
+                "action": "Send to Marquee",
+                "text": "",
+                "responses": {"P1": {"choice": "B", "text": "for the team"}},
+            },
+            {"role": "marquee", "at": "t4", "text": "REVIEW", "points": objections},
+            {
+                "role": "author",
+                "at": "t5",
+                "action": "Reply to Marquee",
+                "text": "",
+                "responses": {"O1": {"choice": "Disagree", "text": "it is computed"}},
+            },
+        ],
+    }
+    prompt = attention_app.build_prompt(item, "marquee")
+    assert "- **P1: Where it lives** Who opens it." in prompt
+    assert "  - A. A file: simple (recommended)" in prompt
+    assert "- P1 → B (A web site): for the team" in prompt
+    assert "- **O1** [condition, open] Stale text Fix: Compute it." in prompt
+    assert "- O1 → Disagree: it is computed" in prompt
+    assert "answered your review" in prompt and "first line is the verdict" in prompt
+
+
+def test_each_item_is_shown_on_its_roles_page(files: tuple[Path, Path]) -> None:
+    attention, decisions = files
+    answered_plan(attention)
+    working = attention_app.create_idea("Working", "", attention)["id"]
+    attention_app.move(working, "Send to Marquee", "", attention)
+    attention_app.create_idea("Mine", "", attention)
+    shown = attention_app.load(attention, decisions)
+    pages = {item["title"]: (item["page"], item["needs_author"]) for item in shown["items"]}
+    assert pages["Report"] == ("architect", True), "a plan waits for the author"
+    assert pages["Working"] == ("marquee", False), "nothing to do while the Marquee works"
+    assert pages["Mine"] == ("author", True)
+    assert pages["Push"] == ("builder", True), "the Builder's items are on the Builder's page"
+    assert pages["0002: A title"] == ("builder", True)
+    assert shown["pages"]["marquee"] == {"needs_you": 0, "working": 1}
+    assert shown["pages"]["builder"]["needs_you"] == 2
+
+
+def test_a_running_role_reports_its_steps(files: tuple[Path, Path]) -> None:
+    attention, _ = files
+    item_id = attention_app.create_idea("Report", "", attention)["id"]
+    moved = attention_app.move(item_id, "Send to Architect", "", attention)
+    seen: list[dict[str, Any]] = []
+
+    def architect(role: str, prompt: str, on_activity: Callable[[str], None] | None = None) -> str:
+        assert on_activity is not None
+        for step in range(attention_app.ACTIVITY_KEPT + 2):
+            on_activity(f"Reading file {step}")
+        seen.append(dict(idea(attention, item_id)["run"]))
+        return PLAN
+
+    attention_app.run_in_background(moved, attention, architect).join(timeout=10)
+    assert seen[0]["steps"] == attention_app.ACTIVITY_KEPT + 2
+    assert len(seen[0]["activity"]) == attention_app.ACTIVITY_KEPT, "only the latest are kept"
+    assert seen[0]["activity"][-1]["text"] == f"Reading file {attention_app.ACTIVITY_KEPT + 1}"
+    attention_app.note_activity(item_id, moved["run"]["id"], "late", attention)
+    assert idea(attention, item_id)["run"] is None, "a step after the answer is ignored"
+
+
 # ---------- the server over HTTP ----------
 
 
@@ -261,7 +477,7 @@ def server(files: tuple[Path, Path]) -> Iterator[tuple[str, Path]]:
     Yields (base URL, attention file)."""
     attention, decisions = files
 
-    def instant(role: str, prompt: str) -> str:
+    def instant(role: str, prompt: str, on_activity: Callable[[str], None] | None = None) -> str:
         return f"Verdict: GO\n\n{role} answered."
 
     class Handler(attention_app.Handler):
@@ -294,7 +510,10 @@ def post(url: str, body: dict[str, str], headers: dict[str, str] | None = None) 
 def test_the_server_shows_the_items_and_takes_answers(server: tuple[str, Path]) -> None:
     base, attention = server
     with OPENER.open(base + "/") as response:
-        assert b"Attention list" in response.read()
+        assert b"Following the money" in response.read()
+    for path in ("/architect", "/marquee", "/builder", "/attention.js", "/common.css"):
+        with OPENER.open(base + path) as response:
+            assert response.status == 200, path
 
     with OPENER.open(base + "/api/items") as response:
         shown = json.load(response)
@@ -321,6 +540,9 @@ def test_the_server_takes_an_idea_and_runs_the_role(server: tuple[str, Path]) ->
             break
         threading.Event().wait(0.05)
     assert idea(attention, new["id"])["thread"][-1]["text"] == "Verdict: GO\n\nmarquee answered."
+    with pytest.raises(urllib.error.HTTPError) as no_point:
+        post(base + "/api/respond", {"id": new["id"], "point": "O1", "choice": "Agree"})
+    assert no_point.value.code == 400, "the stand-in's review has no objections"
 
 
 def test_requests_not_from_the_page_are_refused(server: tuple[str, Path]) -> None:
