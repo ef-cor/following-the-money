@@ -16,6 +16,9 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
 ]
+neural = [
+    "chronos-forecasting==3.0.0",
+]
 
 [tool.ruff]
 line-length = 100
@@ -27,6 +30,14 @@ strict = true
 files = ["following_money", "tests", ".claude/hooks", "tools"]
 # Lets the tests' "import attention_app" be checked against tools/attention_app.py.
 mypy_path = "tools"
+
+# Chronos-3 and torch come only with the optional group "neural" (experiment E003),
+# which continuous integration does not install, and chronos has no type
+# information. mypy treats them as unknown instead of failing.
+[[tool.mypy.overrides]]
+module = ["chronos", "chronos.*", "torch", "torch.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

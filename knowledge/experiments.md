@@ -205,6 +205,65 @@ One entry per experiment, numbered in order. The question, method and expectatio
   - **E002's zero year (2018)** is a mean of −0.0 after rounding, that is, exactly zero; its ICs sum to 0.
   - **E001's caveats apply unchanged**, and now also to 2004–2007: revised house prices and M2, hindsight in choosing Bitcoin, monthly averages for gold and commodities, and the French equity file arriving late.
 
+## E003: Does a pretrained neural forecaster (Chronos-3), used zero-shot, rank the asset classes better than the ridge and the simple rule?
+
+- Date: 2026-12-07. Written before any forecast on real data, and before the code that runs it existed. The only forecasts so far were on made-up data, to time the model (below). It was designed **after** E001's result was known: the author asked for a neural network after reading it. The plan is the Architect's, reviewed by the Marquee (GO WITH CONDITIONS), with the author's choices (`minor-decisions.md`, 2026-12-06): comparison only, so whatever E003 shows, E001's ridge stays behind the briefing; each class's history from 2007-01, like the ridge's; numbered E003 because E002 is taken. This is the only configuration that will be run. Another try would be a new entry.
+- Question:
+  - (c) Does Chronos-3, reading only each asset class's own past monthly returns, predict which class does best next month?
+  - (d) Does it rank the classes better than E001's ridge, and better than the simple rule "last month's best stays best"?
+  - (e) Does it rank better when it also reads E001's five liquidity inputs?
+- Method:
+  - **Model.** Amazon's Chronos-3 base (`amazon/chronos-3-base`, commit `82143e8cca0640097599f53020829e66423e1f20`, 473M parameters), used as it is: no training or fine-tuning on our data, no text. Package `chronos-forecasting` 3.0.0, torch 2.15.0 (CPU build), on the CPU. The time limit set in the plan was 2 hours for the whole run, trying base on the CPU first, then base on the GPU, then small on the CPU. A timing on made-up data (6 series of 230 months with 5 covariates, and 60 series of 200 months) projected about 62 minutes for base on the CPU, so base on the CPU is used.
+  - **Settings, all fixed now:** `predict_df` with `prediction_length` 3, `quantile_levels` [0.5] (the median is the forecast), `cross_learning=False` (each class forecast on its own, so a forecast does not depend on which other series are in the batch), `freq` "MS", and every other argument at its default. That leaves `trend_differencing` on, which the package does by default for monthly data: a series with a clear trend is also forecast from its differences, and the two forecasts are averaged.
+  - **Data.** The same files as E001 (downloaded 2026-12-05, in `data/raw/`), run in December 2026 so that the same unfinished month is left out. E003 refuses `--refresh`, and stops unless E001's full model, fitted again in the same run, scores exactly as `results/e001_scores.csv` says, and the trend-only model and momentum match `results/e001_summary.json`.
+  - **What it reads at decision month t** (the end of month t, forecasting month t+1). For each asset class, its monthly log returns log(1 + r) from 2007-01 (from its first month, 2015-01, for Bitcoin) up to its last known month: t, or t − 2 for real estate (E001's `KNOWN_LAG`). With liquidity, also E001's five liquidity inputs (`model.liquidity_inputs`, already one month old) as past-only covariates, for the same months as the class's returns.
+  - **Which step is used.** Step 1 + `KNOWN_LAG` of the forecast: step 1 (month t+1) for every class but real estate, step 3 (also month t+1) for real estate.
+  - **Months.** Only the decision months and classes for which E001's ridge has a prediction (163 scored months, 2013-03 to 2026-09), as momentum is restricted in E001. The forecasts are turned into returns relative to the mean of the classes taking part (`model.relative_returns`), which changes no ranking, and are scored with E001's functions (`evaluate.score`).
+  - **Measures and comparisons** as in E001: hit rate, mean monthly IC with t, chance. Compared with E001's full ridge (fitted again in the same run), momentum, and a stand-in that forecasts each class's context mean: the average of the log returns it reads, run through the same code with no network (the Marquee's O4). The run "Chronos alone" (no liquidity) is the one for (c) and (d); the run with liquidity is used for (e) and reported in full beside it.
+- Results to report:
+  - Both Chronos runs, the ridge, momentum, the context mean and chance: hit rate, mean IC and t.
+  - The paired monthly IC differences of (d) and (e): mean, t and months.
+  - **Splits:** before and after Bitcoin joins (2019-03); and before and after the training cutoff, predicted months to 2025-01 (143) against 2025-02 to 2026-09 (20). Over 20 months the standard error of a mean IC is about 0.12, so that split can show only a large collapse.
+  - **Calendar years,** each year's mean IC as one observation (years, positive, zero, t), for Chronos alone and the ridge.
+  - **How alike the rankings are:** the mean monthly rank correlation between Chronos alone's predictions and momentum's, and the context mean's. Above 0.9 will be reported as "a costly momentum" or "a costly average".
+  - Secondary, as in E001: IC per class, and holding the predicted best against holding all equally.
+  - **Repeat check:** the first 12 decision months forecast again (changed before the run to the whole run, below) in the same run; on the CPU the predictions must be identical. If they are not, that is reported, and the plan counts it as a failure.
+  - **Added before the run, after the `analysis-reviewer` read the code** (2026-12-07). It found no leak of later data, no wrong forecast step and no misalignment. None of these changes a verdict rule:
+    - **The repeat check** forecasts the whole run without liquidity a second time, not only its first 12 months. The main run sorts about 900 contexts by length into batches of 128, and a 12-month repeat would form one batch of a different shape, which on the CPU need not give bitwise-equal sums. With the same batches, identical forecasts are required, as written above. Whether the rankings are identical is reported beside it. The run with liquidity is not repeated (about half an hour).
+    - **(d) and (e) are also counted by calendar years** (years, positive, zero, t), as E002 did for its (c). Both rankings may lean on slowly moving class averages, so the monthly t can overstate a pass. The verdicts stay on the monthly t, as written; the yearly count is reported next to them.
+    - **The ranking similarity** is averaged over the 163 scored months only, leaving out months in which either side ranks all classes level.
+    - **Guards:** the run stops if any method is scored on other months or a different number of classes than the ridge, or if Chronos-3's forecast months do not follow its contexts (step s is the s-th month after the last month it read).
+    - **The expectation's last sentence is withdrawn:** `trend_differencing` fires only for a context whose straight-line fit explains at least 70% of its variance (the package's `trend.py`), which monthly returns almost never meet, so it would not explain Chronos-3 tracking momentum, and nothing in the run could test it.
+    - E003 now refuses `--refresh` and any other option; before, it ignored them.
+  - **Seen before the run:** a smoke test of the runner on the real data with the "last value" stand-in in place of Chronos-3 (which reproduced E001's momentum exactly: hit rate 0.282, mean IC 0.133, t 3.20) also printed the context-mean stand-in's figures: hit rate 0.282, mean IC −0.025 (t −0.59). The context mean was fixed in this entry before that; nothing was changed after seeing it.
+  - **Not alike across classes, as in E001:** Bitcoin's contexts run 50 to 141 months against 72 to 237 for the others, and real estate is forecast three steps from a context that ends two months earlier. E001's data caveats apply unchanged: revised house prices and M2 (the run with liquidity reads M2's revised 12-month change), the late French equity file, and gold and commodities as monthly averages.
+- Counts as support:
+  - (c) Chronos alone: mean IC > 0 with t ≥ 2.0, and a hit rate above both chance and momentum.
+  - (d) Against the ridge, and separately against momentum: the mean of the monthly IC(Chronos alone) − IC(other) is > 0 with t ≥ 2.0.
+  - (e) The mean of the monthly IC(Chronos with liquidity) − IC(Chronos alone) is > 0 with t ≥ 2.0.
+- Counts as no support: for (c), a mean IC ≤ 0, or t < 1.0, or a hit rate not above chance; for (d) and (e), a mean difference ≤ 0 or t < 1.0. Anything between is inconclusive. A difference with t ≤ −2.0 counts as no support and will be reported as "worse".
+- Look-ahead: what Chronos-3 may have seen. Its training cutoff is 2025-01-15 (model card), so 143 of the 163 scored months fall inside its training period. Its training sources (`TRAINING_DATA.md`, read 2026-12-06) against the 13 series E003 reads:
+
+  | Series E003 reads | In the training list? |
+  |---|---|
+  | Equities: Kenneth French developed-markets factors | no |
+  | Bonds: 10-year Treasury yield, `DGS10` (Fed H.15) | not as such; the list has the US Treasury's Fiscal Service data (fiscaldata.treasury.gov), which holds other Treasury rate series: possible in part |
+  | Gold: World Bank monthly average | no; the list has CFTC positions in futures, which include gold, but not prices |
+  | Commodities: World Bank total index | not as such; EIA energy prices, which are parts of the index, are in the list: possible in part |
+  | Bitcoin: Coinbase via FRED, `CBBTCUSD` | no |
+  | Real estate: FHFA house prices, `HPIPONM226S` | no |
+  | Fed balance sheet, `WALCL` | no |
+  | ECB balance sheet, `ECBASSETSW` | possible: the list has "ECB statistics" without saying which |
+  | Bank of Japan balance sheet, `JPNASSETS` | no |
+  | Dollar per euro, `DEXUSEU` | possible: the ECB's statistics include its euro reference rates |
+  | Yen per dollar, `DEXJPUS` | possible in part, through the ECB's yen rate against the euro |
+  | US M2, `M2SL` | no |
+  | Federal funds rate, `FEDFUNDS` | no |
+
+  The M4 competition, also in the list, has anonymised finance and macro series up to 2018 that cannot be matched. GiftEvalPretrain and the Monash archive appear only through the subsets the list names, none of them financial. So the six return series were most likely not in its training data as such, but the model has learned from many series of the same kind and period, and three liquidity series may overlap. A pass will be read with this in mind, and the split at the cutoff reported beside it.
+- How the verdicts will be read, written beforehand: E003 is a comparison. Whatever it shows, E001's ridge stays the model of record behind the briefing; using Chronos-3 there would be a new idea for the author, judged with the 20 clean months in view.
+- Expectation, written beforehand (the Architect's, adopted by Claude Code): monthly returns are close to noise, so the median forecast of a series will sit near the level of its context. Chronos alone will then rank the classes much like the context mean (rank correlation above 0.7) and like the ridge, whose ranking E001 suspected comes mostly from class averages. Its mean IC will lie between the ridge's 0.077 and momentum's 0.133, so (c) inconclusive; (d) not supported against momentum and inconclusive or not supported against the ridge; (e) not supported. If it does track momentum instead, `trend_differencing` will be the likely reason.
+
 ## Template
 
 ```markdown

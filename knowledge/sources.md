@@ -49,6 +49,24 @@ Licences for ruff, pytest, mypy and the packages they depend on were read from t
 | SQLite | D. Richard Hipp and the SQLite developers | 3.53.1 (the copy that comes with Python) | Public domain: "SQLite is in the public domain and does not require a license." (https://www.sqlite.org/copyright.html, read 2026-12-05) | https://www.sqlite.org | The Pedagogue's private store of questions, answers and concept notes, `author/pedagogue.db`, with its full-text search (FTS5), through Python's built-in `sqlite3` module ([0036](decisions/0036-work-moves-through-four-roles-and-the-author-routes-every-step.md)). Not committed, and not needed to run or test the model |
 | pandas-stubs | The pandas development team | 3.1.2.261202 | BSD-3-Clause | https://github.com/pandas-dev/pandas-stubs | Type information for pandas, so that mypy can check the code that uses it (development only) |
 
+### Experiment E003: the pretrained forecaster (optional `neural` group)
+
+Read on 2026-12-06 from PyPI's JSON API and the Hugging Face model API and cards. Installed only in the optional dependency group `neural`, so continuous integration and the rest of the project do not need them (minor-decisions.md, 2026-12-06, E003).
+
+| Name | By | Version | Licence | URL | Used for |
+|---|---|---|---|---|---|
+| chronos-forecasting | Amazon (amazon-science) | 3.0.0, released 2026-12-04 | Apache-2.0 (the licence text in its PyPI metadata) | https://pypi.org/project/chronos-forecasting/ | Loading and running Chronos-3 in E003 |
+| Chronos-3 base weights | Amazon | `amazon/chronos-3-base`, commit `82143e8cca0640097599f53020829e66423e1f20`, 473M parameters | Apache-2.0 (model card) | https://huggingface.co/amazon/chronos-3-base | The pretrained forecaster of E003, used zero-shot. Its card says it "requires a GPU" |
+| Chronos-3 small weights | Amazon | `amazon/chronos-3-small`, commit `807c03969daac1d7048aa2af2b7dadcee11d4747`, 156M parameters | Apache-2.0 (model card) | https://huggingface.co/amazon/chronos-3-small | The fallback if base cannot run here within the time limit; for "CPUs with many cores" (model card) |
+| Chronos-3 training data list and cutoff | Amazon | `TRAINING_DATA.md` of the base model, same commit | each source under its own licence, as the list gives | https://huggingface.co/amazon/chronos-3-base/blob/main/TRAINING_DATA.md | Cited for the training cutoff (2025-01-15) and the look-ahead table of E003 |
+| GiftEvalPretrain | Salesforce | not confirmed | Apache-2.0 for the parts Chronos-3 lists (TRAINING_DATA.md); the collection as a whole not confirmed | https://huggingface.co/datasets/Salesforce/GiftEvalPretrain | Cited only: part of Chronos-3's training data, checked in E003's look-ahead table. Not downloaded |
+| Monash Time Series Forecasting Archive | Godahewa et al. (2021) | not confirmed | CC BY 4.0 (TRAINING_DATA.md) | https://forecastingdata.org | Cited only: part of Chronos-3's training data, checked in E003's look-ahead table. Not downloaded |
+| Hugging Face Hub | Hugging Face | the service | terms not checked | https://huggingface.co | The service the weights are downloaded from, once, into the local Hugging Face cache |
+| PyTorch | The PyTorch Foundation | 2.15.0 (CPU build for Windows, from PyPI) | Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib (installed metadata) | https://pytorch.org | Runs Chronos-3's network, through chronos-forecasting |
+| Transformers | Hugging Face | 5.26.0 | Apache-2.0 (installed metadata) | https://github.com/huggingface/transformers | Loads Chronos-3's weights, through chronos-forecasting |
+
+chronos-forecasting brings these further packages with it; exact versions in `uv.lock`, licences from the installed metadata on 2026-12-07. Apache-2.0: accelerate, huggingface-hub, hf-xet, kernels, safetensors, tokenizers. MIT: einops, filelock, pyyaml, setuptools, pydantic, pydantic-core, typing-inspection, annotated-types, typer, rich, tomlkit, truststore, markdown-it-py, mdurl, h11, anyio. BSD-3-Clause or BSD: fsspec, jinja2, markupsafe, mpmath, networkx, sympy, psutil, click, idna. Other: packaging (Apache-2.0 or BSD-2-Clause), regex (Apache-2.0 and CNRI-Python), tqdm (MPL-2.0 and MIT), shellingham (ISC).
+
 pandas, NumPy and openpyxl bring python-dateutil (BSD-3-Clause), tzdata (Apache-2.0) and et-xmlfile (MIT) with them; licences from the installed metadata.
 
 The three Python tools bring ten further packages with them. Their exact versions are in `uv.lock`. Licences, from the installed metadata: ast-serialize, iniconfig, librt, mypy-extensions and pluggy are MIT; colorama is BSD; pygments is BSD-2-Clause; packaging is Apache-2.0 or BSD-2-Clause; pathspec is MPL-2.0; typing-extensions is PSF-2.0.
