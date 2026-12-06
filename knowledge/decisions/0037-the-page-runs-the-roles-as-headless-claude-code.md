@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-05
 proposer: Claude Code
 topic: tools
 ---
 # 0037: The attention page runs the roles as Claude Code without a chat window
 
-- Decided by: proposed by Claude Code, in the plan the author approved on 2026-12-05. Not yet accepted as a decision of its own.
+- Decided by: proposed by Claude Code, in the plan the author approved on 2026-12-05. Accepted by the author as a decision of its own on 2026-12-06.
 
 ## Context
 

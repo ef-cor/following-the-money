@@ -47,12 +47,12 @@ When a record names another, it links to it with a relative Markdown link: `[001
 | [0028](0028-reviews-run-on-results-and-once-at-the-end.md) | Without briefs, reviews run on results and once at the end | accepted |
 | [0029](0029-the-attention-list-is-a-local-interactive-web-page.md) | The attention list is a local, interactive web page | accepted |
 | [0032](0032-the-model-predicts-strong-asset-classes-and-flows-and-the-briefing-uses-it.md) | The model predicts which asset classes should do well and where the money should flow; the briefing uses its predictions | accepted |
-| [0033](0033-how-decisions-are-recorded.md) | How decisions are recorded: a full record only for decisions that matter, one line for the rest, corrected in place | proposed |
-| [0034](0034-free-monthly-data-for-the-assets-and-liquidity-not-committed.md) | Free monthly series for the six asset classes and for liquidity, downloaded on demand and not committed | proposed |
+| [0033](0033-how-decisions-are-recorded.md) | How decisions are recorded: a full record only for decisions that matter, one line for the rest, corrected in place | accepted |
+| [0034](0034-free-monthly-data-for-the-assets-and-liquidity-not-committed.md) | Free monthly series for the six asset classes and for liquidity, downloaded on demand and not committed | accepted |
 | [0035](0035-the-core-model-ridge-per-asset-on-trend-and-liquidity-tested-walk-forward.md) | The core model: a ridge regression per asset class on trend and liquidity, tested month by month against simple baselines | proposed |
 | [0036](0036-work-moves-through-four-roles-and-the-author-routes-every-step.md) | Work moves through four roles (author, Architect, Marquee, Pedagogue), and the author routes every step | accepted |
-| [0037](0037-the-page-runs-the-roles-as-headless-claude-code.md) | The attention page runs the roles as Claude Code without a chat window | proposed |
-| [0038](0038-each-role-has-its-own-page-the-architect-offers-options-and-the-marquee-discusses.md) | Each role has its own page; the Architect offers options to pick, and the Marquee discusses its objections | proposed |
+| [0037](0037-the-page-runs-the-roles-as-headless-claude-code.md) | The attention page runs the roles as Claude Code without a chat window | accepted |
+| [0038](0038-each-role-has-its-own-page-the-architect-offers-options-and-the-marquee-discusses.md) | Each role has its own page; the Architect offers options to pick, and the Marquee discusses its objections | accepted |
 
 ## Removed numbers
 

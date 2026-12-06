@@ -313,8 +313,8 @@ def page(results: Results) -> str:
   {months} months ({html.escape(summary["scored_months"])}), each month using only what was known
   at the time.</p>
   <p class="advice">Output of a model built for a university course (MPMD2.3 Emerging Technologies and
-  AI). <strong>Not investment advice.</strong> The data and model choices it rests on (decisions 0034
-  and 0035) are still proposals.</p>
+  AI). <strong>Not investment advice.</strong> The model's design (decision 0035) is still
+  a proposal.</p>
 </header>
 
 <section>

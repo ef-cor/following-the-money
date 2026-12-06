@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-06
 proposer: author
 topic: process
 ---
 # 0038: Each role has its own page; the Architect offers options to pick, and the Marquee discusses its objections
 
-- Decided by: the author asked for the three things on 2026-12-06: a dedicated page per role that shows its progress and lets the author comment on open points, a plan that comes with options the author picks between, and a Marquee review the author can reason with. How they are built is Claude Code's proposal.
+- Decided by: the author asked for the three things on 2026-12-06: a dedicated page per role that shows its progress and lets the author comment on open points, a plan that comes with options the author picks between, and a Marquee review the author can reason with. How they are built is Claude Code's proposal, accepted by the author on 2026-12-06.
 
 ## Context
 

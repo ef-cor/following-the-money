@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-06
 proposer: Claude Code
 topic: process
 ---
 # 0033: How decisions are recorded: a full record only for decisions that matter, one line for the rest, corrected in place
 
-- Decided by: keeping reasons in the repository from the first day was the author's decision of 2026-12-05 (was 0003), and so was the rule for correcting records (was 0030). The bar for a full record and the one-line list are Claude Code's proposal of 2026-12-05, made at the author's request. Applying the bar to the existing records, and merging or folding them, is the author's change of 2026-12-06.
+- Decided by: keeping reasons in the repository from the first day was the author's decision of 2026-12-05 (was 0003), and so was the rule for correcting records (was 0030). The bar for a full record and the one-line list are Claude Code's proposal of 2026-12-05, made at the author's request. Applying the bar to the existing records, and merging or folding them, is the author's change of 2026-12-06. Accepted by the author on 2026-12-06.
 
 ## Context
 
@@ -41,4 +41,4 @@ On 2026-12-05, the first day, 32 records were written and no analysis or model c
 - Whether a choice meets the bar is a judgement, and the agent will sometimes judge wrong. The author can ask for a full record for any line.
 - The live index does not show the one-line choices, because the list has no front matter.
 - An old number in a commit message or in the AI usage log is found through the "Removed numbers" table.
-- Rules 1 and 5 were accepted by the author as records 0003 and 0030. Until this record is answered they stand in a proposed record; answering it decides the bar and the clean-up, not those two rules.
+- Rules 1 and 5 were accepted by the author before, as records 0003 and 0030; the author accepted this record, with the bar and the clean-up, on 2026-12-06.

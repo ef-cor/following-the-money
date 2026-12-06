@@ -2,8 +2,6 @@
 
 Nothing here is decided. When a question is settled, write a decision record and delete it from this file. Numbers are never reused, because other files refer to them, so gaps in the numbering are expected.
 
-2. **How each asset class is measured.** The six classes are fixed (decision [0007](decisions/0007-six-asset-classes.md)). For each one: index level, total market value, or a fund that tracks it? Which free series, and how far back does it go? Proposed answer: [0034](decisions/0034-free-monthly-data-for-the-assets-and-liquidity-not-committed.md).
-3. **Liquidity measure.** Central bank balance sheets, broad money supply (M2), or both? Which countries? Proposed answer: [0034](decisions/0034-free-monthly-data-for-the-assets-and-liquidity-not-committed.md).
 4. **Source-of-growth method.** How to separate "money printing" from "more people investing". Proposal: express each asset class's value as a ratio to the money supply; growth with a constant ratio is attributed to money creation, a change in the ratio is the remainder. Needs checking against what flow data is freely available.
 6. **Rest of the stack.** The language and tools are decided (decision [0010](decisions/0010-python-with-uv-ruff-and-pytest.md)). Still open: where data is stored, which LLM writes the briefing, where the briefing is published.
 7. **Cloud job.** Whether the data refresh and briefing run on a schedule in the cloud, and where.

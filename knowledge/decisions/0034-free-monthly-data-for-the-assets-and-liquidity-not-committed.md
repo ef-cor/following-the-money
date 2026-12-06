@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-05
 proposer: Claude Code
 topic: analysis
 ---
 # 0034: Free monthly series for the six asset classes and for liquidity, downloaded on demand and not committed
 
-- Decided by: proposed by Claude Code, to answer [open questions 2 and 3](../open-questions.md) so that the core model ([0035](0035-the-core-model-ridge-per-asset-on-trend-and-liquidity-tested-walk-forward.md)) can be built. Every source was checked on its provider's page on 2026-12-05 and is registered in [sources.md](../sources.md).
+- Decided by: proposed by Claude Code, to answer [open questions 2 and 3](../open-questions.md) so that the core model ([0035](0035-the-core-model-ridge-per-asset-on-trend-and-liquidity-tested-walk-forward.md)) can be built. Every source was checked on its provider's page on 2026-12-05 and is registered in [sources.md](../sources.md). Accepted by the author on 2026-12-06, after asking whether historic exchange rates are used (they are; see Liquidity).
 
 ## Context
 
@@ -47,4 +47,4 @@ All reasons are Claude Code's.
 - Bitcoin's data starts in 2015. The model predicts it only from 2019-03, once it has 36 months of its own ([0035](0035-the-core-model-ridge-per-asset-on-trend-and-liquidity-tested-walk-forward.md)), so the test mixes a five-class period and a six-class period (experiment E001).
 - Liquidity counted in US dollars rises when the dollar falls, even if no central bank changed its balance sheet.
 - The figures are published at different times. The model has to use each one only from when it was known ([0035](0035-the-core-model-ridge-per-asset-on-trend-and-liquidity-tested-walk-forward.md)).
-- If accepted, open questions 2 and 3 are settled and leave the list.
+- Open questions 2 and 3 are settled and have left the list.
