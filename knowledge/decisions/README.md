@@ -54,6 +54,8 @@ When a record names another, it links to it with a relative Markdown link: `[001
 | [0037](0037-the-page-runs-the-roles-as-headless-claude-code.md) | The attention page runs the roles as Claude Code without a chat window | accepted |
 | [0038](0038-each-role-has-its-own-page-the-architect-offers-options-and-the-marquee-discusses.md) | Each role has its own page; the Architect offers options to pick, and the Marquee discusses its objections | accepted |
 | [0039](0039-more-data-from-more-months-not-weeks-e002-trains-from-2004.md) | More data from more months, not weeks: experiment E002 trains from 2004 | proposed |
+| [0040](0040-the-source-of-growth-is-measured-as-each-asset-class-against-the-money-supply.md) | The source of growth is measured as each asset class against the money supply | proposed |
+| [0041](0041-the-briefing-takes-its-causes-from-dated-central-bank-announcements-and-covers-each-refresh-and-the-whole-period.md) | The briefing takes its causes from dated central bank announcements, and covers each refresh and the whole period | proposed |
 
 ## Removed numbers
 
