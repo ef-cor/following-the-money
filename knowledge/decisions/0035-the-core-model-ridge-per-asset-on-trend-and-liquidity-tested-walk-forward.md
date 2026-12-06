@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-05
 proposer: Claude Code
 topic: analysis
 ---
 # 0035: The core model: a ridge regression per asset class on trend and liquidity, tested month by month against simple baselines
 
-- Decided by: proposed by Claude Code. The target and the one-month horizon are the author's answer on the attention page ("which asset class does best relative to the others over the next month"). Everything else is Claude Code's.
+- Decided by: proposed by Claude Code. The target and the one-month horizon are the author's answer on the attention page ("which asset class does best relative to the others over the next month"). Everything else is Claude Code's. Accepted by the author in the chat on 2026-12-06.
 
 ## Context
 
