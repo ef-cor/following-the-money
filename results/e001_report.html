@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the model did · experiment E001 · Following the money</title>
+<style>
+:root { --text: #1c2230; --muted: #5f6878; --line: #dde1e8; --bg: #ffffff; --soft: #f4f5f7;
+        --bar: #2f5bd3; --neg: #c2410c; --warn: #8a5a00; --warn-soft: #fbf0d9;
+        --bad: #b3261e; --bad-soft: #fbe4e2; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: var(--bg); color: var(--text);
+       font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }
+.kicker { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; margin: 0; }
+h1 { font-size: 30px; margin: 4px 0 10px; }
+h2 { font-size: 19px; margin: 34px 0 8px; }
+h3 { font-size: 14px; margin: 18px 0 6px; color: var(--muted); }
+.lead { font-size: 16px; }
+.advice { background: var(--soft); border-left: 4px solid var(--muted); padding: 8px 12px; font-size: 14px; }
+.headline { font-size: 17px; font-weight: 600; }
+.caveat { background: var(--warn-soft); padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 14px; }
+.tile { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; break-inside: avoid; }
+.tile.warn { background: var(--warn-soft); }
+.tile.bad { background: var(--bad-soft); }
+.tile-title { font-size: 13px; color: var(--muted); }
+.tile-value { font-size: 24px; font-weight: 700; margin: 2px 0; }
+.tile-note { font-size: 12.5px; color: var(--muted); }
+.bars { margin: 6px 0 4px; }
+.bar-row { display: grid; grid-template-columns: minmax(150px, 34%) 1fr 92px; align-items: center;
+           gap: 10px; padding: 3px 0; font-size: 13.5px; break-inside: avoid; }
+.track { position: relative; height: 14px; background: var(--soft); border-radius: 3px; }
+.bar { position: absolute; top: 0; height: 14px; border-radius: 3px; background: var(--bar);
+       outline: 1px solid var(--bar); }
+.bar.neg { background: var(--neg); outline-color: var(--neg); }
+.centre { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
+.bar-value { font-variant-numeric: tabular-nums; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: right; }
+th:first-child, tbody th { text-align: left; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.small { font-size: 13.5px; color: var(--muted); }
+.small h2 { color: var(--text); font-size: 16px; }
+dt { font-weight: 600; color: var(--text); margin-top: 6px; }
+dd { margin: 0 0 4px; }
+@media (max-width: 640px) { .two { grid-template-columns: 1fr; } .bar-row { grid-template-columns: 1fr; } }
+@media print { main { padding: 0; } section { break-inside: avoid-page; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">Following the money · experiment E001</p>
+  <h1>How the model did</h1>
+  <p class="lead">Each month, the model ranks six asset classes (global equities, government bonds,
+  gold, commodities, Bitcoin and real estate) by how well it expects each to do over the next
+  month, relative to the others. It learns from each class's own recent returns and from global
+  liquidity: the balance sheets of the Federal Reserve, the European Central Bank and the Bank of
+  Japan, US money supply and interest rates. It was tested as if run live, month by month, over
+  163 months (2013-03 to 2026-09), each month using only what was known
+  at the time.</p>
+  <p class="advice">Output of a model built for a university course (MPMD2.3 Emerging Technologies and
+  AI). <strong>Not investment advice.</strong> The data and model choices it rests on (decisions 0034
+  and 0035) are still proposals.</p>
+</header>
+
+<section>
+  <h2>The result in one sentence</h2>
+  <p class="headline">The simplest rule, “last month's best stays best”, did as well as the model or
+  better on both measures: it picked the winner in 46 months against the model's 45,
+  and its ranking skill was 0.133 against 0.077.</p>
+  <div class="tiles"><div class="tile warn"><div class="tile-title">Does it pick next month&#x27;s winner?</div><div class="tile-value">Inconclusive</div><div class="tile-note">Its ranking is above zero but not clearly (t 1.85; 2.0 was needed), and it picked the winner no more often than the simple rule.</div></div>
+<div class="tile bad"><div class="tile-title">Does liquidity help?</div><div class="tile-value">Not supported</div><div class="tile-note">Without the liquidity inputs the model ranks as well (difference 0.012, t 0.34). The test could only have detected a large effect.</div></div>
+<div class="tile "><div class="tile-title">Months it picked the winner</div><div class="tile-value">45 of 163</div><div class="tile-note">28%. Picking at random: 18%. The simple rule: 46 months.</div></div>
+<div class="tile "><div class="tile-title">Ranking skill (IC)</div><div class="tile-value">0.077</div><div class="tile-note">How well the predicted order matches the actual one: 1 is perfect, 0 is none. The simple rule: 0.133.</div></div></div>
+</section>
+
+<section>
+  <h2>Did it pick the winner? Before and after Bitcoin joined</h2>
+  <p>Bitcoin enters the model in 2019-03, once there are three years of it
+  to learn from. Before that, the model picked the winner no more often than chance. After, it did
+  better, mostly by picking Bitcoin (next section).</p>
+  <h3>2013-03 to 2019-02 · 72 months · 5 classes</h3>
+<div class="bars">
+<div class="bar-row"><span class="bar-label">The model</span><span class="track"><span class="bar pos" style="left:0;width:36.1%"></span></span><span class="bar-value">18%</span></div>
+<div class="bar-row"><span class="bar-label">The model without liquidity</span><span class="track"><span class="bar pos" style="left:0;width:50.0%"></span></span><span class="bar-value">25%</span></div>
+<div class="bar-row"><span class="bar-label">Simple rule: last month&#x27;s best stays best</span><span class="track"><span class="bar pos" style="left:0;width:47.2%"></span></span><span class="bar-value">24%</span></div>
+<div class="bar-row"><span class="bar-label">Picking at random (chance)</span><span class="track"><span class="bar pos" style="left:0;width:40.0%"></span></span><span class="bar-value">20%</span></div>
+</div><h3>2019-03 to 2026-09 · 91 months · 6 classes</h3>
+<div class="bars">
+<div class="bar-row"><span class="bar-label">The model</span><span class="track"><span class="bar pos" style="left:0;width:70.3%"></span></span><span class="bar-value">35%</span></div>
+<div class="bar-row"><span class="bar-label">The model without liquidity</span><span class="track"><span class="bar pos" style="left:0;width:74.7%"></span></span><span class="bar-value">37%</span></div>
+<div class="bar-row"><span class="bar-label">Simple rule: last month&#x27;s best stays best</span><span class="track"><span class="bar pos" style="left:0;width:63.7%"></span></span><span class="bar-value">32%</span></div>
+<div class="bar-row"><span class="bar-label">Picking at random (chance)</span><span class="track"><span class="bar pos" style="left:0;width:33.3%"></span></span><span class="bar-value">17%</span></div>
+</div>
+</section>
+
+<section>
+  <h2>What it picked against what won, since Bitcoin joined</h2>
+  <p>Over these 91 months the model picked Bitcoin as the best class in
+  60 months; Bitcoin was in fact the best in 36
+  of them. Bitcoin was chosen as one of the six classes in 2026, when its rise was known: that is
+  hindsight the model benefits from.</p>
+  <div class="bars">
+<div class="bar-row"><span class="bar-label">Global equities: picked</span><span class="track"><span class="bar pos" style="left:0;width:13.3%"></span></span><span class="bar-value">8</span></div>
+<div class="bar-row"><span class="bar-label">Global equities: was best</span><span class="track"><span class="bar pos" style="left:0;width:15.0%"></span></span><span class="bar-value">9</span></div>
+<div class="bar-row"><span class="bar-label">Government bonds: picked</span><span class="track"><span class="bar pos" style="left:0;width:8.3%"></span></span><span class="bar-value">5</span></div>
+<div class="bar-row"><span class="bar-label">Government bonds: was best</span><span class="track"><span class="bar pos" style="left:0;width:8.3%"></span></span><span class="bar-value">5</span></div>
+<div class="bar-row"><span class="bar-label">Gold: picked</span><span class="track"><span class="bar pos" style="left:0;width:21.7%"></span></span><span class="bar-value">13</span></div>
+<div class="bar-row"><span class="bar-label">Gold: was best</span><span class="track"><span class="bar pos" style="left:0;width:28.3%"></span></span><span class="bar-value">17</span></div>
+<div class="bar-row"><span class="bar-label">Commodities: picked</span><span class="track"><span class="bar pos" style="left:0;width:5.0%"></span></span><span class="bar-value">3</span></div>
+<div class="bar-row"><span class="bar-label">Commodities: was best</span><span class="track"><span class="bar pos" style="left:0;width:31.7%"></span></span><span class="bar-value">19</span></div>
+<div class="bar-row"><span class="bar-label">Bitcoin: picked</span><span class="track"><span class="bar pos" style="left:0;width:100.0%"></span></span><span class="bar-value">60</span></div>
+<div class="bar-row"><span class="bar-label">Bitcoin: was best</span><span class="track"><span class="bar pos" style="left:0;width:60.0%"></span></span><span class="bar-value">36</span></div>
+<div class="bar-row"><span class="bar-label">Real estate: picked</span><span class="track"><span class="bar pos" style="left:0;width:3.3%"></span></span><span class="bar-value">2</span></div>
+<div class="bar-row"><span class="bar-label">Real estate: was best</span><span class="track"><span class="bar pos" style="left:0;width:8.3%"></span></span><span class="bar-value">5</span></div>
+</div>
+</section>
+
+<section>
+  <h2>Ranking skill, year by year</h2>
+  <p>The model's mean ranking skill (IC) in each calendar year; the number of months scored is in
+  brackets. It is positive in 9 of 14 years. Four years, 2017, 2020, 2021 and
+  2025, carry all of it: the other years together are below zero. So the result rests on a few
+  episodes.</p>
+  <div class="bars">
+<div class="bar-row"><span class="bar-label">2013 (10 months)</span><span class="track"><span class="centre"></span><span class="bar neg" style="left:20.6%;width:29.4%"></span></span><span class="bar-value">-0.24</span></div>
+<div class="bar-row"><span class="bar-label">2014 (12 months)</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:27.6%"></span></span><span class="bar-value">+0.22</span></div>
+<div class="bar-row"><span class="bar-label">2015 (12 months)</span><span class="track"><span class="centre"></span><span class="bar neg" style="left:48.0%;width:2.0%"></span></span><span class="bar-value">-0.02</span></div>
+<div class="bar-row"><span class="bar-label">2016 (12 months)</span><span class="track"><span class="centre"></span><span class="bar neg" style="left:32.7%;width:17.3%"></span></span><span class="bar-value">-0.14</span></div>
+<div class="bar-row"><span class="bar-label">2017 (12 months)</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:50.0%"></span></span><span class="bar-value">+0.41</span></div>
+<div class="bar-row"><span class="bar-label">2018 (12 months)</span><span class="track"><span class="centre"></span><span class="bar neg" style="left:49.0%;width:1.0%"></span></span><span class="bar-value">-0.01</span></div>
+<div class="bar-row"><span class="bar-label">2019 (12 months)</span><span class="track"><span class="centre"></span><span class="bar neg" style="left:19.4%;width:30.6%"></span></span><span class="bar-value">-0.25</span></div>
+<div class="bar-row"><span class="bar-label">2020 (12 months)</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:32.7%"></span></span><span class="bar-value">+0.27</span></div>
+<div class="bar-row"><span class="bar-label">2021 (12 months)</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:28.0%"></span></span><span class="bar-value">+0.23</span></div>
+<div class="bar-row"><span class="bar-label">2022 (12 months)</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:0.0%"></span></span><span class="bar-value">+0.00</span></div>
+<div class="bar-row"><span class="bar-label">2023 (12 months)</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:11.7%"></span></span><span class="bar-value">+0.10</span></div>
+<div class="bar-row"><span class="bar-label">2024 (12 months)</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:8.2%"></span></span><span class="bar-value">+0.07</span></div>
+<div class="bar-row"><span class="bar-label">2025 (12 months)</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:40.2%"></span></span><span class="bar-value">+0.33</span></div>
+<div class="bar-row"><span class="bar-label">2026 (9 months)</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:8.2%"></span></span><span class="bar-value">+0.07</span></div>
+</div>
+</section>
+
+<section>
+  <h2>If one had held its pick each month</h2>
+  <p class="caveat">Secondary, and <strong>not returns an investor could have earned</strong>: gold and
+  commodities are monthly averages, the house price index cannot be bought, and costs are left out.</p>
+  <table>
+    <thead><tr><th></th><th>Mean a year</th><th>Swings (volatility)</th><th>Sharpe ratio</th>
+    <th>Largest fall</th></tr></thead>
+    <tbody>
+      <tr><th>Holding the model's pick</th><td>33%</td>
+      <td>42%</td><td>0.75</td>
+      <td>60%</td></tr>
+      <tr><th>Holding all classes equally</th><td>11%</td>
+      <td>11%</td><td>0.82</td>
+      <td>21%</td></tr>
+    </tbody>
+  </table>
+  <p>The pick's higher average came with 3.8 times the
+  swings and a fall of 60% at its worst. Per unit of risk (the Sharpe
+  ratio), holding all classes equally did better.</p>
+</section>
+
+<section>
+  <h2>Where the model expects money to flow next</h2>
+  <p>The newest prediction, made at the end of 2026-10 for
+  2026-11. That month is already over: equity returns are published one
+  to two months late, so the newest complete prediction is always behind. Newest data per class:
+  Global equities 2026-10, Government bonds 2026-11, Gold 2026-11, Commodities 2026-11, Bitcoin 2026-11, Real estate 2026-09.</p>
+  <h3>Predicted return relative to the average of all six, next month</h3>
+  <div class="bars">
+<div class="bar-row"><span class="bar-label">Bitcoin</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:50.0%"></span></span><span class="bar-value">+1.85 points</span></div>
+<div class="bar-row"><span class="bar-label">Global equities</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:10.5%"></span></span><span class="bar-value">+0.39 points</span></div>
+<div class="bar-row"><span class="bar-label">Commodities</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:9.3%"></span></span><span class="bar-value">+0.35 points</span></div>
+<div class="bar-row"><span class="bar-label">Government bonds</span><span class="track"><span class="centre"></span><span class="bar pos" style="left:50.0%;width:7.4%"></span></span><span class="bar-value">+0.27 points</span></div>
+<div class="bar-row"><span class="bar-label">Real estate</span><span class="track"><span class="centre"></span><span class="bar neg" style="left:47.9%;width:2.1%"></span></span><span class="bar-value">-0.08 points</span></div>
+<div class="bar-row"><span class="bar-label">Gold</span><span class="track"><span class="centre"></span><span class="bar neg" style="left:19.3%;width:30.7%"></span></span><span class="bar-value">-1.14 points</span></div>
+</div>
+  <h3>The model's tilt</h3>
+  <p>Each class gets a share in proportion to its predicted relative return if that is positive, and
+  none otherwise (decision 0035). Whether this describes where money will flow, or how one should
+  allocate, is still an open question of the project (open question 12). It is not a recommendation.</p>
+  <div class="bars">
+<div class="bar-row"><span class="bar-label">Bitcoin</span><span class="track"><span class="bar pos" style="left:0;width:64.8%"></span></span><span class="bar-value">65%</span></div>
+<div class="bar-row"><span class="bar-label">Global equities</span><span class="track"><span class="bar pos" style="left:0;width:13.6%"></span></span><span class="bar-value">14%</span></div>
+<div class="bar-row"><span class="bar-label">Commodities</span><span class="track"><span class="bar pos" style="left:0;width:12.1%"></span></span><span class="bar-value">12%</span></div>
+<div class="bar-row"><span class="bar-label">Government bonds</span><span class="track"><span class="bar pos" style="left:0;width:9.5%"></span></span><span class="bar-value">10%</span></div>
+<div class="bar-row"><span class="bar-label">Real estate</span><span class="track"><span class="bar pos" style="left:0;width:0.0%"></span></span><span class="bar-value">0%</span></div>
+<div class="bar-row"><span class="bar-label">Gold</span><span class="track"><span class="bar pos" style="left:0;width:0.0%"></span></span><span class="bar-value">0%</span></div>
+</div>
+</section>
+
+<section class="two">
+  <div>
+    <h2>What it did</h2>
+    <ul>
+      <li>Ranked the six classes better than chance on average, but not clearly enough to rule out
+      luck (t 1.85).</li>
+      <li>Beat chance after Bitcoin joined, largely by picking Bitcoin.</li>
+    </ul>
+    <h2>What it did not</h2>
+    <ul>
+      <li>Beat the simple rule “last month's best stays best”.</li>
+      <li>Show that liquidity helps at a one-month horizon. The test could only have detected a
+      large effect, so a small one is not ruled out.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Caveats</h2>
+    <ul>
+      <li><strong>Hindsight.</strong> Bitcoin was chosen as a class in 2026, when its rise was known.</li>
+      <li><strong>Revised data.</strong> The house price index and US money supply are used as revised
+      today, not as first published.</li>
+      <li><strong>A few years.</strong> The result rests on 2017, 2020, 2021 and 2025.</li>
+      <li><strong>Why the simple rule does well is untested.</strong> A hypothesis: gold and
+      commodities are monthly averages and the house price index is smoothed, so their returns carry
+      on into the next month.</li>
+      <li><strong>The model without liquidity</strong> picked the winner in
+      52 months, more than the full model.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>What would have to be tested next</h2>
+  <ul>
+    <li>Whether the simple rule still wins with month-end market prices instead of monthly averages
+    and a smoothed index (the hypothesis above).</li>
+    <li>Whether the model's ranking comes mostly from each class's average past performance rather
+    than from trend or liquidity.</li>
+    <li>Whether liquidity helps over a longer horizon than one month, or with a test able to detect a
+    smaller effect than this one could.</li>
+  </ul>
+  <p>Each would be a new experiment, with its rules written down before it is run.</p>
+</section>
+
+<section class="small">
+  <h2>Words used on this page</h2>
+  <dl>
+    <dt>Relative return</dt><dd>A class's return in a month minus the average of all classes that month.</dd>
+    <dt>Hit rate</dt><dd>The share of months in which the class the model ranked first was the actual best.</dd>
+    <dt>Ranking skill (IC, information coefficient)</dt><dd>The rank correlation between the predicted and
+    the actual order of the classes in a month (Spearman), averaged over all months.</dd>
+    <dt>t</dt><dd>How far an average is from zero, in standard errors. E001 set 2.0 as the bar for a
+    clear result before it was run.</dd>
+    <dt>Tested as if run live (walk-forward)</dt><dd>Each month the model is fitted only on earlier months,
+    using each figure only from when it was published, and then predicts the next month.</dd>
+    <dt>Sharpe ratio</dt><dd>Return above the risk-free rate per unit of volatility.</dd>
+    <dt>Largest fall (maximum drawdown)</dt><dd>The deepest drop from a peak.</dd>
+  </dl>
+  <h2>Data</h2>
+  <ul>
+    <li>Board of Governors of the Federal Reserve System: balance sheet, US money supply (M2), federal
+    funds rate, exchange rates and 10-year Treasury yield; via FRED, Federal Reserve Bank of St. Louis.</li>
+    <li>European Central Bank: total assets; via FRED. Used with citation.</li>
+    <li>Bank of Japan: total assets; via FRED. Used with citation.</li>
+    <li>Coinbase: Bitcoin price; via FRED. Used with citation.</li>
+    <li>Federal Housing Finance Agency: US house price index; via FRED.</li>
+    <li>World Bank, Commodity Price Data (the Pink Sheet): gold and commodity index; CC BY 4.0.</li>
+    <li>Kenneth R. French Data Library: developed-markets returns (terms of use not confirmed).</li>
+  </ul>
+  <p>The full method, results and caveats are in the project's experiment log (knowledge/experiments.md,
+  entry E001).</p>
+</section>
+</main>
+</body>
+</html>
