@@ -124,9 +124,85 @@ One entry per experiment, numbered in order. The question, method and expectatio
   - **(b)** not supported.
   - **(c)** uncertain in sign and size. With standardised inputs the coefficients shrink by about n / (n + 50). That factor is 0.55 at E001's first prediction (60 rows) and 0.68 at E002's fit for the same month (107 rows), and the class averages also change with the window.
   - These figures are a rough estimate (by the Marquee, in its review of the plan), not a calculation on E002's data.
-- Result:
+- Result (first and only run, 2026-12-06; 210 months scored, 2009-04 to 2026-09; written to `results/e002_summary.json` and `results/e002_scores.csv`). The code was committed before the run (commit 86a47eb).
+  - **The checks that E002 used E001's data.**
+    - Before the run, E001 was run again with the new code, and its three results files did not change (git showed no difference).
+    - In the run, E001's full model was fitted again on the same files, and its scored months, hits and ICs matched `results/e001_scores.csv`. That check covers the full model only.
+
+  | All 210 months | Hit rate | Mean IC | t |
+  |---|---|---|---|
+  | Full model | 0.295 (62 months) | 0.067 | 1.70 |
+  | Trend only | 0.290 (61) | 0.076 | 1.95 |
+  | Momentum | 0.267 (56) | 0.131 | 3.62 |
+  | Chance | 0.186 | | |
+
+  IC(full) − IC(trend only): mean −0.009, t −0.31.
+
+  - **By part of the period** (hit rate with hits in brackets, then mean IC with its t):
+
+    | Months | Chance | Full model | Trend only | Momentum | IC full − trend only |
+    |---|---|---|---|---|---|
+    | E001's months, 2013-03 to 2026-09, 163 | 0.181 | 0.313 (51), 0.061 (t 1.41) | 0.294 (48), 0.058 (t 1.34) | 0.282 (46), 0.133 (t 3.20) | +0.004 (t 0.11) |
+    | New months, 2009-04 to 2013-02, 47, 5 classes | 0.200 | 0.234 (11), 0.087 (t 0.95) | 0.277 (13), 0.138 (t 1.55) | 0.213 (10), 0.123 (t 1.69) | −0.051 (t −1.06) |
+
+    On the same 163 months, E001's own models had: full 45 hits, mean IC 0.077; trend only 52 hits, 0.066.
+  - **(c) E002's full model against E001's, on E001's 163 months:**
+    - mean IC difference −0.016, t −0.73;
+    - the two models ranked the classes differently in 126 of the 163 months, and picked a different best in 25;
+    - by calendar year, the difference is positive in 7 of 14 years, none at zero, t −0.58.
+  - **Calendar years** (each year's mean IC as one observation):
+    - E002, all months: 12 of 18 years positive, 1 at zero (2018), t 1.55.
+    - E002 on E001's months: 9 of 14 positive, 1 at zero, t 1.04.
+    - E001: 8 of 14 positive, 1 at exactly zero (2022), t 1.36.
+  - **Class averages in the fit that predicts 2013-03** (mean monthly relative return over the training rows; E002 107 rows, E001 60):
+
+    | | Equities | Bonds | Gold | Commodities | Real estate |
+    |---|---|---|---|---|---|
+    | E002 | −0.0012 | −0.0023 | +0.0069 | +0.0035 | −0.0069 |
+    | E001 | −0.0030 | +0.0012 | +0.0089 | −0.0002 | −0.0068 |
+
+  - **Checks:**
+    - 60 training rows for each of the five classes at the first prediction, made at the end of 2009-03.
+    - Bitcoin's predictions are identical in both runs (largest difference 0.0).
+    - The liquidity inputs varied less in decision months 2004-01 to 2007-12 than from 2008-01 on (standard deviations):
+      - liquidity_3: 0.037 against 0.059;
+      - liquidity_12: 0.062 against 0.137;
+      - fed_share_3: 0.009 against 0.021;
+      - m2_12: 0.008 against 0.048;
+      - fed_funds_3: 0.30 against 0.45.
+  - **Secondary.** IC per asset class: equities −0.01, real estate −0.01, bonds 0.05, gold 0.10, commodities 0.13, Bitcoin 0.13. Holding the predicted best: mean 0.272 a year, volatility 0.381, Sharpe 0.68, maximum drawdown 0.555. Holding all equally: 0.108, 0.100, 0.95, 0.206.
+  - **Added after the run, not asked for in the entry.** Computed from `results/e002_scores.csv` and `results/e001_scores.csv` by a script, at the analysis-reviewer's prompting:
+    - **Split at the month Bitcoin joins (2019-03, the same in both runs):**
+      - 119 five-class months: the full model hit 30 times (0.252, chance 0.200), mean IC 0.045; momentum hit 27 times, IC 0.155.
+      - 91 six-class months: 32 hits (0.352, chance 0.167), mean IC 0.096; momentum 29 hits, IC 0.100. The model picked Bitcoin in 58 of these months; Bitcoin was the best in 36.
+    - **Where E002's extra hits on E001's months come from.**
+      - In the 25 months where the two models picked a different best, E002 was right 8 times and E001 twice.
+      - 7 of those 8 fall in 2013–2018, and 6 of the 8 are commodities. In the 19 such months in 2013–2018, E002 picked commodities 13 times, gold 5 and equities once; E001 picked equities 8 times, gold 6 and bonds 5.
+      - All six extra hits are in E001's five-class months (19 hits against 13 in 72 months). Yet the mean IC in those months fell, from 0.042 to 0.017.
+    - **Model against momentum, month by month, over all 210 months.** Only the model hit in 39 months, only momentum in 33.
 - Verdict:
+  - (a) **Inconclusive.** The mean IC is above 0, but t is 1.70, below 2.0 and below E001's 1.85. Unlike in E001, the hit rate is above momentum's, 62 against 56 months, but the gap is within the noise: only the model hit in 39 months and only momentum in 33, so the gap of 6 is about 0.7 standard errors (√72 / 210 ≈ 0.040 against 0.029). This does not change E001's verdict.
+  - (b) **Not supported.** The mean difference is −0.009, t −0.31, over 210 months, 163 of which are E001's. On the 47 new months alone it is −0.051 (t −1.06). As in E001, the test could only have found a large effect: the monthly difference has a standard deviation of about 0.41, so t = 2 needed a mean difference of about 0.057.
+  - (c) **Not supported.** The mean difference is −0.016, t −0.73, so on E001's own months the longer window ranked slightly worse by IC. The rules do not count this as "worse", because t is above −2.0.
+    - It did change the predictions: 126 of the 163 months were ranked differently, 25 with a different best.
+    - On a measure that is not (c)'s, it went the other way. The longer window picked the best class more often on those months, 51 against 45 hits; in the 25 months with a different best, E002 was right 8 times and E001 twice. This came mostly from choosing commodities in 2013–2018, in line with commodities' higher average once 2004–2007 is included. That cause is untested.
+  - **Against the expectation:**
+    - (a) came out inconclusive, as expected, and t fell short, as the estimate also had it (about 1.9; actual 1.70). The hit rate, which the estimate expected below momentum's, came out above it.
+    - The estimate expected 45 + 8.5 hits. Of the 62, the extra came mostly from E001's months (51, not 45), and only 2.5 from the new months (11, not 8.5).
+    - The mean IC landed near the estimate (0.067 against 0.069), but that is two errors cancelling out. The new months did better than assumed (0.087 against 0.042), and E001's months did worse (0.061 against 0.077; a summed IC of 9.97 against 12.63).
+    - (b) came out as expected. (c) came out negative and small.
+  - **The answer to the author's question.** Training from 2004 gave the model 47 more months to learn from and 47 more to be tested on, but no stronger evidence that it ranks the classes well. The signs are mixed:
+    - the monthly t fell (1.70 against 1.85);
+    - the hits rose, above momentum's;
+    - the yearly t rose over all of E002's months (1.55 against 1.36), but fell on E001's own months (1.04).
+
+    Two explanations fit and neither was tested. One is that the years 2004 to 2007 add little about liquidity: its inputs varied less then, the balance-sheet and rate inputs between 40 and 67 per cent as much as from 2008 on, and M2 about a sixth as much. But the trend-only model, which has no liquidity inputs, also changed on E001's months (IC 0.066 to 0.058, 52 to 48 hits). The other is that the longer window mainly moved each class's average, as the commodities picks suggest.
 - Notes:
+  - **Checked by the `analysis-reviewer` subagent** (Claude Opus 5.5) twice. It read the code before the run; its findings are listed above, under "Added before the run". It then read the result and a draft of this verdict before they were recorded. It confirmed every figure and the three verdicts. The draft's interpretation was rewritten on its findings: the extra hits and where they come from, the mixed signs, the expectation's two cancelling errors, and the paired noise in (a).
+  - **Changes after the run that do not touch the measures above.** The check that E001's refit matches its recorded scores now compares with no relative tolerance (it had used numpy's default of 1e-5); it was confirmed again on the same files and still passes. The NaN cleaning also looks inside lists. A test now checks that E002 refuses `--refresh`.
+  - **What (c) cannot say.** The class averages moved with the window: bonds from +0.0012 to −0.0023 a month, commodities from −0.0002 to +0.0035. As the entry said beforehand, (c) cannot tell a change from better learning apart from a change in these averages.
+  - **E002's zero year (2018)** is a mean of −0.0 after rounding, that is, exactly zero; its ICs sum to 0.
+  - **E001's caveats apply unchanged**, and now also to 2004–2007: revised house prices and M2, hindsight in choosing Bitcoin, monthly averages for gold and commodities, and the French equity file arriving late.
 
 ## Template
 

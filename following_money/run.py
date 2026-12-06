@@ -225,6 +225,7 @@ def check_same_as_recorded(
         np.allclose(
             recorded[("full", column)].to_numpy(dtype=float),
             scores[column],
+            rtol=0,
             atol=1e-12,
             equal_nan=True,
         )
@@ -243,6 +244,8 @@ def without_nan(value: Any) -> Any:
         return None
     if isinstance(value, dict):
         return {key: without_nan(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [without_nan(item) for item in value]
     return value
 
 

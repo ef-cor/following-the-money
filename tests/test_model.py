@@ -274,8 +274,14 @@ def test_a_year_that_sums_to_exactly_zero_is_not_counted_as_positive() -> None:
 
 
 def test_the_summary_file_has_no_nan() -> None:
-    cleaned = run.without_nan({"t": math.nan, "inner": {"x": 1.0, "y": math.nan}, "n": 3})
-    assert cleaned == {"t": None, "inner": {"x": 1.0, "y": None}, "n": 3}
+    cleaned = run.without_nan({"t": math.nan, "inner": {"x": 1.0, "y": [math.nan]}, "n": 3})
+    assert cleaned == {"t": None, "inner": {"x": 1.0, "y": [None]}, "n": 3}
+
+
+def test_an_experiment_compared_with_another_refuses_to_download_again() -> None:
+    # E002 must use E001's files; the refusal comes before any download.
+    with pytest.raises(ValueError, match="without --refresh"):
+        run.run(refresh=True, experiment="E002")
 
 
 def test_a_refit_that_differs_from_the_recorded_scores_is_refused(tmp_path: "Path") -> None:
