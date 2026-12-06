@@ -75,6 +75,7 @@ One entry per experiment, numbered in order. The question, method and expectatio
   - **Revised data.** The house price index and M2 are downloaded as revised today, not as first published, so the real estate and liquidity inputs contain some information from after each decision month.
   - **Equities are taken as known at the end of each month.** The prices were public then, but the French file arrives one to two months later. So the newest complete prediction, made at the end of 2026-10 for 2026-11, describes a month that is already over.
   - **Bond returns** use a duration of 8.5. It is computed for a 10-year bond at par (between 8.2 and 9.0 for yields of 2 to 4 per cent), not quoted from a source.
+  - **Correction, 2026-12-06: the count of positive years above is wrong.** 2022's twelve rank correlations sum to exactly zero, and rounding error (a mean of 1.85e-17) counted it as positive. E001 had 8 positive years, 1 at exactly zero and 5 negative, not "9 of 14 years are positive". Its t of 1.36 by years does not change. Momentum's "12 of 14" stands; its 2024 is also exactly zero, and it was not counted as positive. The analysis-reviewer found the error while checking E002's code. The business page (`results/e001_report.html`) was corrected with the author's agreement.
 
 ## E002: Does training from 2004 instead of 2008 change E001's verdicts or improve its ranking?
 

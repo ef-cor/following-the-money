@@ -70,7 +70,8 @@ def test_the_picks_and_the_years_match_the_experiment_log(results: report_page.R
     assert picks["bitcoin"] == {"picked": 60, "won": 36}
     assert sum(counts["picked"] for counts in picks.values()) == 91
     years = report_page.yearly_ic(results.scores)
-    assert (len(years), int((years["mean_ic"] > 0).sum())) == (14, 9)
+    # Corrected on 2026-12-06: 2022 sums to exactly zero (the E001 entry's correction note).
+    assert (len(years), *report_page.positive_years(years)) == (14, 8, ["2022"])
     assert (years.loc["2013", "months"], years.loc["2026", "months"]) == (10, 9)
     momentum = report_page.yearly_ic(results.scores, "momentum")
     assert int((momentum["mean_ic"] > 0).sum()) == 12
@@ -89,7 +90,7 @@ def test_the_page_states_the_recorded_figures(text: str) -> None:
         "72 months · 5 classes",
         "91 months · 6 classes",
         "Bitcoin as the best class in 60 months",
-        "positive in 9 of 14 years",
+        "positive in 8 of 14 years, and exactly zero in 2022",
         "2013 (10 months)",
         "picked the winner in 52 months",
         "not returns an investor could have earned",

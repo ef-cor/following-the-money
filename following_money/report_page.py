@@ -162,6 +162,19 @@ def yearly_ic(scores: "pd.DataFrame", method: str = "full") -> "pd.DataFrame":
     return pd.DataFrame({"mean_ic": grouped.mean(), "months": grouped.size()})
 
 
+def positive_years(years: "pd.DataFrame") -> tuple[int, list[str]]:
+    """How many years of yearly_ic() have a positive mean IC, and which have exactly zero.
+
+    The means are rounded to 10 decimals before they are compared with zero.
+    Rank correlations of five or six classes are fractions such as 9/35, so a
+    year can sum to exactly zero, and rounding error must not make it count as
+    positive (E001's 2022, corrected on 2026-12-06). Only the count is rounded;
+    the bars show the means as they are.
+    """
+    means = years["mean_ic"].round(10)
+    return int((means > 0).sum()), [str(year) for year, value in means.items() if value == 0]
+
+
 def picks(scores: "pd.DataFrame") -> dict[str, dict[str, int]]:
     """Since Bitcoin joined: how often the model picked each class, and how often it won.
 
@@ -249,7 +262,8 @@ def page(results: Results) -> str:
         pick_rows.append((f"{label}: picked", six[name]["picked"], str(six[name]["picked"])))
         pick_rows.append((f"{label}: was best", six[name]["won"], str(six[name]["won"])))
     years = yearly_ic(scores)
-    positive = int((years["mean_ic"] > 0).sum())
+    positive, zero_years = positive_years(years)
+    zero_text = f", and exactly zero in {', '.join(zero_years)}" if zero_years else ""
     year_rows = [
         (f"{year} ({int(row.months)} months)", float(row.mean_ic), f"{row.mean_ic:+.2f}")
         for year, row in years.iterrows()
@@ -345,7 +359,7 @@ def page(results: Results) -> str:
 <section>
   <h2>Ranking skill, year by year</h2>
   <p>The model's mean ranking skill (IC) in each calendar year; the number of months scored is in
-  brackets. It is positive in {positive} of {len(years)} years. Four years, 2017, 2020, 2021 and
+  brackets. It is positive in {positive} of {len(years)} years{zero_text}. Four years, 2017, 2020, 2021 and
   2025, carry all of it: the other years together are below zero. So the result rests on a few
   episodes.</p>
   {bars(year_rows)}
