@@ -25,7 +25,7 @@ The model ([0026](0026-a-model-that-predicts-the-flow-of-money-is-at-the-heart.m
 | Bitcoin | Coinbase Bitcoin price, `CBBTCUSD`, last day of the month | FRED (Coinbase) | change in price; starts December 2014 |
 | Real estate | FHFA US house price index, purchase-only, seasonally adjusted, `HPIPONM226S` | FRED (FHFA) | change in the index; published about two months late |
 
-**Liquidity:** the balance sheets of the three largest central banks with free data: the Federal Reserve (`WALCL`), the ECB (`ECBASSETSW`) and the Bank of Japan (`JPNASSETS`). They are converted to US dollars with `DEXUSEU` and `DEXJPUS` and added up. **How liquidity is distributed** is each bank's share of that total. Also used: US broad money, M2 (`M2SL`), and the federal funds rate (`FEDFUNDS`).
+**Liquidity:** the balance sheets of the three largest central banks with free data: the Federal Reserve (`WALCL`), the ECB (`ECBASSETSW`) and the Bank of Japan (`JPNASSETS`). They are converted to US dollars with `DEXUSEU` and `DEXJPUS` and added up. Each month is converted at that month's own end-of-month exchange rate, never at today's rate, so the sum is what the balance sheets were worth in dollars at the time. **How liquidity is distributed** is each bank's share of that total. Also used: US broad money, M2 (`M2SL`), and the federal funds rate (`FEDFUNDS`).
 
 **Storage** (part of [open question 6](../open-questions.md)): the files are downloaded into `data/raw/` the first time they are needed, and that folder is not committed. The terms for the French data are not confirmed, so no raw data is committed at all.
 
