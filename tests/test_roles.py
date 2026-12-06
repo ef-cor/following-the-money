@@ -24,7 +24,7 @@ def test_the_real_agent_files_give_only_read_only_tools() -> None:
         agent = roles.read_agent(role)
         assert set(agent.tools) <= set(roles.READ_ONLY_TOOLS), role
         assert agent.model == "claude-opus-5-5", role
-    # Decision 0019's fixed model and effort, which the plan gives these two roles.
+    # The reviewers' fixed model and effort (decision 0028), which the plan gives these two roles.
     assert roles.read_agent("architect").effort == "xhigh"
     assert roles.read_agent("marquee").effort == "xhigh"
 

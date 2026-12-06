@@ -19,7 +19,7 @@ The project tracks global liquidity and the value of the major asset classes fro
 ## Alternatives and why they were dropped
 
 - **Daily stock forecasting with paper trading (the original outline).** Dropped by the author as too complicated and less interesting. Claude Code's review added three practical problems: next-day returns are close to unpredictable, so the most likely result was a null; index closing times differ by time zone, which makes it easy to use information that was not yet available; and a few weeks of paper trades are too short a record to show anything.
-- **Liquidity as an input to a forecasting model.** Considered as a way to keep forecasting central. Dropped because the author wants the question simple and the effort spent on the way of working; prediction stays as an optional last step (decision [0002](0002-ai-first-codebase-is-the-demonstration.md)).
+- **Liquidity as an input to a forecasting model.** Considered as a way to keep forecasting central. Dropped because the author wants the question simple and the effort spent on the way of working; prediction stays as an optional last step (decision 0002, now in [0026](0026-a-model-that-predicts-the-flow-of-money-is-at-the-heart.md)).
 
 ## Consequences
 

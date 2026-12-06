@@ -10,7 +10,7 @@ topic: repository
 
 ## Context
 
-The second and third commits included the briefs and the attention list (decision [0013](0013-verification-pipeline.md)). The author asked why, and Claude Code gave its reasons: they are evidence for the course documentation, their history shows when something was flagged and resolved, the tests read them, and they would be handed in with the code. The author decided against it.
+The second and third commits included the briefs and the attention list (decision 0013, now in [0027](0027-no-briefs-one-walkthrough-at-the-end.md)). The author asked why, and Claude Code gave its reasons: they are evidence for the course documentation, their history shows when something was flagged and resolved, the tests read them, and they would be handed in with the code. The author decided against it.
 
 ## Decision
 
@@ -33,11 +33,11 @@ Two things about how this was carried out are Claude Code's choices, not the aut
 - The record of what the first four independent reviews found was in the briefs, which the author deleted after [0027](0027-no-briefs-one-walkthrough-at-the-end.md), so it is not part of what is handed in.
 - The template for briefs moved into the `brief` skill's folder; [0027](0027-no-briefs-one-walkthrough-at-the-end.md) removed that skill.
 - Search tools that respect `.gitignore` skip `author/`. To search it, the folder has to be named.
-- When this was decided, the files were still in the second and third commits. Decision [0018](0018-history-rewritten-to-remove-the-authors-files.md) deals with that.
-- Decision [0013](0013-verification-pipeline.md) names the old locations under `knowledge/`. It is an accepted record and is not rewritten; this record gives the current location.
+- When this was decided, the files were still in the second and third commits. The history was then rewritten to remove them (decision 0018, now one line in [minor-decisions.md](minor-decisions.md)).
+- Decision 0013 (now in [0027](0027-no-briefs-one-walkthrough-at-the-end.md)) named the old locations under `knowledge/`; this record gives the current location.
 
 This record was corrected after the independent review of the change and before it was first committed: the test in the second bullet above originally contradicted itself, and two statements under "Consequences" were inaccurate.
 
 The author's reason under "Alternatives" was added on 2026-12-05, after the record was first committed, in answer to the attention list's request for it. At the same time the author confirmed the folder's name, `author/`. Whether anything under `knowledge/` should move into it was not answered.
 
-Updated on 2026-12-05: the statements about the briefs, the attention list and its test describe the files as they are after [0027](0027-no-briefs-one-walkthrough-at-the-end.md) and [0029](0029-the-attention-list-is-a-local-interactive-web-page.md). `author/` also holds the Pedagogue's questions, answers and notes, `author/pedagogue.db` ([0036](0036-work-moves-through-four-roles-and-the-author-routes-every-step.md)); they are one person's, and nothing needs them to run or test the project.
+Updated on 2026-12-05: the statements about the briefs, the attention list and its test describe the files as they are after [0027](0027-no-briefs-one-walkthrough-at-the-end.md) and [0029](0029-the-attention-list-is-a-local-interactive-web-page.md). `author/` also holds the Pedagogue's questions, answers and notes, `author/pedagogue.db` ([0036](0036-work-moves-through-four-roles-and-the-author-routes-every-step.md)); they are one person's, and nothing needs them to run or test the project. On 2026-12-06, records 0013 and 0018 were merged or folded ([0033](0033-how-decisions-are-recorded.md)), and the statements about them now say where they went.

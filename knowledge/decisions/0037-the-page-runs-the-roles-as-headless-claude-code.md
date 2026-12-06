@@ -18,7 +18,7 @@ The page's server, `tools/attention_app.py`, runs the Architect, the Marquee and
 
 - has only reading tools (Read, Grep, Glob, WebSearch, WebFetch), no connectors, and no way to ask for permission;
 - takes its model and effort from the agent file:
-  - the Architect and the Marquee: Claude Opus 5.5 at extra-high effort, like the reviewers ([0019](0019-reviewers-run-on-claude-opus-5-5-at-extra-high-effort.md));
+  - the Architect and the Marquee: Claude Opus 5.5 at extra-high effort, like the reviewers ([0028](0028-reviews-run-on-results-and-once-at-the-end.md));
   - the Pedagogue: Claude Opus 5.5 at high effort, because it answers many questions and speed matters;
 - sets the variable `FM_ROLE`, so that the project's hooks stay silent;
 - runs in a background thread with a 15-minute limit. A failure shows on the page with a retry button.

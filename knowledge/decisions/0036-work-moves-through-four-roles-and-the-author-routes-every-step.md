@@ -45,7 +45,7 @@ How it works:
   | build | the Builder picks it up and moves it to done |
 
 - Nothing is built without the author's go-ahead. The Architect's plan waits until the author sends it to the Marquee or asks for a revision.
-- The Builder's own proposals go on the page as ideas at the author stage, not as proposed records. A record is written when the author gives the go-ahead, if the choice meets the bar of [0033](0033-a-full-record-only-for-decisions-that-matter.md).
+- The Builder's own proposals go on the page as ideas at the author stage, not as proposed records. A record is written when the author gives the go-ahead, if the choice meets the bar of [0033](0033-how-decisions-are-recorded.md).
 - The Pedagogue has its own page, `/learn`, served by the same program. Its questions, answers and notes are kept in `author/pedagogue.db`, a SQLite file that is not committed ([0017](0017-files-only-the-author-reads-are-not-committed.md)), because they are one person's questions and answers.
 - The records' front matter gains the proposer `architect`, for decisions that come from the Architect's plan.
 - How the page starts the agents is decision [0037](0037-the-page-runs-the-roles-as-headless-claude-code.md).

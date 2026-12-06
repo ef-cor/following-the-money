@@ -2,7 +2,7 @@
 
 The agent reads the index to learn what has been decided, so an index that
 disagrees with the records would mislead it. The author reads the records in
-Obsidian through their front matter and links (decision 0031), so a missing
+Obsidian through their front matter and links, so a missing
 property or a broken link would hide a record from the live index or lead nowhere.
 """
 
@@ -97,9 +97,38 @@ def test_index_matches_records() -> None:
     assert {number: status for number, _, status in rows} == record_statuses()
 
 
+def removed_numbers() -> set[str]:
+    """Return the numbers listed in the README's "Removed numbers" table.
+
+    A record merged into another or folded into one line in minor-decisions.md is
+    deleted, but its number is never reused (decision 0033), so the table keeps it.
+    A row looks like:  | 0002 | Old title | merged into [0026](0026-...) |
+    Rows start with a plain number, not a link, so index_rows() does not read them.
+    """
+    text = (DECISIONS / "README.md").read_text(encoding="utf-8")
+    assert "\n## Removed numbers\n" in text, "the README has no 'Removed numbers' section"
+    section = text.split("\n## Removed numbers\n", 1)[1].split("\n## ", 1)[0]
+    return set(re.findall(r"^\| (\d{4}) \|", section, re.MULTILINE))
+
+
 def test_record_numbers_have_no_gaps() -> None:
-    numbers = [int(number) for number in record_statuses()]
-    assert numbers == list(range(1, len(numbers) + 1))
+    """Every number up to the highest is a record or a removed number, and none is both.
+
+    An old number in a commit message or the AI usage log must lead somewhere: to its
+    record, or through the table to where it went. A gap the table does not explain is
+    a record deleted by mistake or a number skipped; a number that is both a record and
+    removed was reused, which would give old references two meanings.
+    """
+    records = set(record_statuses())
+    removed = removed_numbers()
+    both = records & removed
+    assert not both, f"numbers that are both a record and removed: {sorted(both)}"
+    highest = max(int(number) for number in records | removed)
+    expected = {f"{number:04d}" for number in range(1, highest + 1)}
+    unexplained = sorted(expected - records - removed)
+    assert not unexplained, (
+        f"numbers with no record and no row under 'Removed numbers': {unexplained}"
+    )
 
 
 def test_links_in_the_knowledge_repo_lead_to_files_that_exist() -> None:

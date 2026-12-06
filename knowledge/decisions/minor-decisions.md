@@ -1,0 +1,11 @@
+# Minor decisions
+
+One line per smaller choice, one that does not meet the bar for a full record ([0033](0033-how-decisions-are-recorded.md)).
+Format: date · what was chosen instead of what, because why. Who decided. A line that replaced a full record ends with its old number.
+
+- 2026-12-05 · Rewrote the second and third commits to drop `knowledge/attention.md` and `knowledge/briefs/` instead of leaving them in the history or rebuilding every later commit, because [0017](0017-files-only-the-author-reads-are-not-committed.md) took them out of git, nothing had been pushed, and a full rebuild would date 0017 and the rewrite before they happened. Decided by the author (the rewrite) and Claude Code (its scope). (was 0018)
+- 2026-12-05 · Put the repository on GitHub instead of keeping it local or using another host such as GitLab, because the author wanted to send the link with the exposé, continuous integration runs only there, and the code needed a copy off the machine. Decided by the author. (was 0020)
+- 2026-12-05 · Sent each record that a newer decision made untrue to the author, instead of leaving it as history (Claude Code's advice). Replaced the same day by correcting such records in place ([0033](0033-how-decisions-are-recorded.md)), because the author wanted corrections made automatically. Decided by the author. (was 0021)
+- 2026-12-05 · Sent the exposé with the code submission instead of separately beforehand, because there was no time before the deadline; the course's "before you start" is not met, and the documentation says so. Decided by the author. (was 0022)
+- 2026-12-05 · Kept the title "Following the money: global liquidity and asset rotation" and the repository name `following-the-money` instead of "Where the money went", "The liquidity tide" or a name for the AI-first way of working, because the title already states the question and the course asks for a topic. Proposed by Claude Code, accepted by the author. (was 0024)
+- 2026-12-05 · Read the knowledge repo in Obsidian, with front matter, relative Markdown links and a live Bases index, instead of a hand-kept README table only, MADR headings or wikilinks, because the author found the unlinked records hard to follow; relative links also work on GitHub. Decided by the author; details by Claude Code. (was 0031)

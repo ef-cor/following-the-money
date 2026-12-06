@@ -19,7 +19,7 @@ Thumbs.db
 # What only the author reads: briefs and the attention list (decision 0017)
 /author/
 
-# Obsidian settings: personal, like author/ (decision 0031)
+# Obsidian settings: personal, like author/ (knowledge/decisions/minor-decisions.md)
 .obsidian/
 
 # Downloaded data: third-party terms, not redistributed (decision 0034)
