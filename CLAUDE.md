@@ -78,6 +78,6 @@ As of 2026-12-05: the knowledge repo and the agent tooling are in place, and the
 
 At the start of a session, read `knowledge/project-brief.md`, `knowledge/open-questions.md` and, if it exists, `author/attention.json`.
 
-Next pieces of work: the briefing writer, which reads `results/latest_prediction.json` with the computed numbers (decision 0032); the snapshot and growth figures of the project brief's steps 1 to 3; and the walkthrough at the end (decision 0027).
+Next pieces of work: the briefing writer, which reads `results/latest_prediction.json` with the computed numbers (decisions 0032 and 0041); the snapshot and growth figures of the project brief's steps 1 to 3 (decision 0040); and the walkthrough at the end (decision 0027). Experiment E003, a pretrained neural forecaster, is planned and starts only once the briefing writer is committed (`minor-decisions.md`, 2026-12-06).
 
 Open questions are in `knowledge/open-questions.md`; move a question out of that file and into a decision record when it is settled. Only the author settles them. If a task depends on an open question, propose an answer as an idea on the attention page and ask; do not build on your own answer.
