@@ -37,6 +37,8 @@ Still open, in open question 12: the horizon of the predictions; the inputs besi
 
 - The model has two outputs to build and test instead of one. Claude Code notes that both have to be tested on data the model was not fitted to and against a simple baseline, such as "last period's best asset class stays best", and that the project brief's limit of few independent liquidity cycles applies to both.
 - "Based on historic trend" makes past returns an input, not only liquidity. Claude Code notes that a model of trends alone would not show what liquidity adds, so the test should compare the model with and without the liquidity inputs.
-- The briefing writer's input now includes the predictions, so testing the briefing (open question 11) also means checking that it reports them correctly and never presents a prediction as a fact.
+- The briefing writer's input now includes the predictions, so the briefing must report them correctly and never present a prediction as a fact. How its output is tested was settled later ([0041](0041-the-briefing-takes-its-causes-from-dated-central-bank-announcements-and-covers-each-refresh-and-the-whole-period.md)).
 - Claude Code notes that a briefing saying where money "should" flow can read as investment advice, so it should say that it is the output of a model built for a course.
 - Decisions 0008 and 0026, the project brief, the README and open question 12 now say this.
+
+Updated on 2026-12-06: open question 11, on testing the briefing, was settled ([0041](0041-the-briefing-takes-its-causes-from-dated-central-bank-announcements-and-covers-each-refresh-and-the-whole-period.md) and one line in [minor-decisions.md](minor-decisions.md)).

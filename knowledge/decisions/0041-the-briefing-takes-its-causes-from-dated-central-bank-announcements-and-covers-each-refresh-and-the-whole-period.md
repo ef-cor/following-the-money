@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-06
 proposer: Claude Code
 topic: project
@@ -10,7 +10,7 @@ topic: project
   - Open question 9: "Yes the proposal makes sense", on Claude Code's proposal.
   - Open question 10: "both".
   - Open question 11: "No need to check that every number in briefing matches the computed data for now, out of scope."
-- The record itself awaits the author's acceptance.
+- The author accepted the record in the chat on 2026-12-06.
 
 ## Context
 
@@ -24,7 +24,7 @@ The briefing writer is the product ([0008](0008-briefing-writer-is-the-central-p
 
 - **Evidence for causes** comes from a dated collection of central bank announcements and policy decisions. The system searches it for the period a briefing covers and passes what it finds to the LLM. The briefing may only state causes that this evidence supports. This is a retrieval pipeline of the kind covered in the lecture.
 - **Scope:** each briefing covers both the latest refresh (the latest month, since the data and the model are monthly) and the whole period since 2008.
-- **Testing:** checking every number in a briefing against the computed data is out of scope for now. Checking that every stated cause is backed by the supplied evidence stays open (open question 11).
+- **Testing:** checking every number in a briefing against the computed data is out of scope for now. Every stated cause is not checked against the evidence either: where the evidence leaves a gap, the briefing says so plainly ([minor-decisions.md](minor-decisions.md), 2026-12-06).
 
 ## Alternatives and why they were dropped
 
@@ -38,3 +38,5 @@ The briefing writer is the product ([0008](0008-briefing-writer-is-the-central-p
 - The announcements are an external data set. Each source is registered with the `add-source` skill, with its terms, before the pipeline uses it.
 - The briefing's figures are not checked automatically for now, so a wrong number in a briefing would not be caught by a test. Its prompt must still hand it the computed numbers rather than let it recall them.
 - The retrieval pipeline, listed in the project brief under "if built", is now decided. It is built with the briefing writer if time allows.
+
+Updated on 2026-12-06: the author settled the rest of open question 11. Causes are not checked one by one; the briefing states where the evidence leaves a gap (one line in [minor-decisions.md](minor-decisions.md)).

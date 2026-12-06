@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-06
 proposer: architect
 topic: analysis
 ---
 # 0039: More data from more months, not weeks: experiment E002 trains from 2004
 
-- Decided by: the author asked on 2026-12-06 whether the model could use weeks instead of months, to have more data points. The Architect proposed getting them from more months instead. On the attention page the author picked that option (P1 = A) and kept E001 as the model of record (P2 = A). After the Marquee's review the author agreed with all nine of its objections and gave the go-ahead. In the chat on 2026-12-06 the author chose to build E002 first and to leave a page per experiment until after the briefing writer. The record itself awaits the author's acceptance.
+- Decided by: the author asked on 2026-12-06 whether the model could use weeks instead of months, to have more data points. The Architect proposed getting them from more months instead. On the attention page the author picked that option (P1 = A) and kept E001 as the model of record (P2 = A). After the Marquee's review the author agreed with all nine of its objections and gave the go-ahead. In the chat on 2026-12-06 the author chose to build E002 first and to leave a page per experiment until after the briefing writer. The author accepted the record in the chat on 2026-12-06.
 
 ## Context
 

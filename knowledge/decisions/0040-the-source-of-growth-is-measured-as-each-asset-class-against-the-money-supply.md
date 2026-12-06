@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-06
 proposer: Claude Code
 topic: analysis
 ---
 # 0040: The source of growth is measured as each asset class against the money supply
 
-- Decided by: Claude Code proposed the method in open question 4 on 2026-12-05. The author answered on the attention page on 2026-12-06: "Yes the proposal makes sense." The record itself awaits the author's acceptance.
+- Decided by: Claude Code proposed the method in open question 4 on 2026-12-05. The author answered on the attention page on 2026-12-06: "Yes the proposal makes sense." The author accepted the record in the chat on 2026-12-06.
 
 ## Context
 
