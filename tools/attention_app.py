@@ -71,9 +71,11 @@ PORT = 8765
 # reads its path to know which role it shows.
 PAGES = {"/": "author", "/architect": "architect", "/marquee": "marquee", "/builder": "builder"}
 
-# The kinds of item. "decision" items come from the records; the other kinds are
-# kept in author/attention.json.
-KINDS = ("decision", "idea", "action", "later", "older-record", "not-verified")
+# The kinds of item. "decision" items come from the records and "question" items
+# from the open questions (FROM_KNOWLEDGE); the other kinds are kept in
+# author/attention.json.
+KINDS = ("decision", "question", "idea", "action", "later", "older-record", "not-verified")
+FROM_KNOWLEDGE = ("decision", "question")
 
 # The options offered for every proposed decision.
 DECISION_OPTIONS = ["Accept", "Accept with changes", "Reject"]
@@ -165,6 +167,13 @@ FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 # A record is waiting for the author when its front matter has exactly this line.
 PROPOSED = re.compile(r"^status: proposed$", re.MULTILINE)
 
+# An open question in knowledge/open-questions.md starts a line with its number
+# and its title in bold: "12. **The prediction model.** What it predicts is ...".
+QUESTION = re.compile(r"^(\d+)\. \*\*(.+?)\*\*\s*(.*)$")
+
+# A Markdown link, whose text alone is kept in a question's title.
+LINK = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+
 # Every read-modify-write of the attention file happens under this lock. The
 # page's requests and the background role runs are threads of the same server,
 # and two of them saving at once would lose one change.
@@ -235,8 +244,45 @@ def proposed_decisions(decisions_folder: Path) -> list[dict[str, Any]]:
     return items
 
 
+def open_questions(questions_file: Path) -> list[dict[str, Any]]:
+    """Return one item for each open question in knowledge/open-questions.md.
+
+    Only the author settles open questions (CLAUDE.md), so they are shown on the
+    author's page, read from the file on every request like the proposed
+    decisions. A question runs from its numbered line to the next one; lines
+    before the first question are the file's introduction. The id is
+    "question-" and its number, which is never reused. No file, no questions.
+    """
+    if not questions_file.exists():
+        return []
+    items: list[dict[str, Any]] = []
+    for line in questions_file.read_text(encoding="utf-8").splitlines():
+        start = QUESTION.match(line)
+        if start:
+            number, title, rest = start.groups()
+            items.append(
+                {
+                    "id": f"question-{number}",
+                    "kind": "question",
+                    "title": f"{number}. " + LINK.sub(r"\1", title).rstrip("."),
+                    "body": rest,
+                    "options": [],
+                    "done": False,
+                }
+            )
+        elif items and line.strip():
+            items[-1]["body"] += "\n" + line
+    return items
+
+
 def page_of(item: dict[str, Any]) -> str:
-    """The role page an item is shown on: an idea by its stage, every other item on the Builder's."""
+    """The role page an item is shown on.
+
+    An idea by its stage, an open question on the author's (only the author
+    settles them), every other item on the Builder's.
+    """
+    if item["kind"] == "question":
+        return "author"
     if item["kind"] != "idea":
         return "builder"
     return PAGE_OF_STAGE.get(item["stage"], "author")
@@ -248,7 +294,9 @@ def needs_author(item: dict[str, Any], answers: dict[str, Any]) -> bool:
     An idea needs the author at the author's stage, and at the Architect's or
     the Marquee's once the role has answered or its run has failed. Another item
     needs the author until it is done, unless the author's answer still waits for
-    the Builder. What was not verified is for reading only.
+    the Builder. What was not verified is for reading only. An open question
+    waits until the author is ready to settle it, so it needs the author only
+    once the Builder has replied to an answer.
     """
     if item.get("done"):
         return False
@@ -260,19 +308,24 @@ def needs_author(item: dict[str, Any], answers: dict[str, Any]) -> bool:
     if item["kind"] == "not-verified":
         return False
     answer = answers.get(item["id"])
+    if item["kind"] == "question":
+        return bool(answer and answer.get("handled"))
     return answer is None or bool(answer.get("handled"))
 
 
 def load(attention_file: Path, decisions_folder: Path) -> dict[str, Any]:
     """Return everything the pages show.
 
-    Proposed decisions first, then the attention file's items, each marked with
+    Proposed decisions and open questions first, both read from the knowledge
+    repo (the open questions from open-questions.md next to the decisions
+    folder), then the attention file's items, each marked with
     its page and whether it needs the author; for each page, how many items need
     the author and how many roles are working; the answers; and the moves, so
     that the page offers exactly the buttons the server accepts.
     """
     data = read_attention(attention_file)
-    items = proposed_decisions(decisions_folder) + data["items"]
+    questions = open_questions(decisions_folder.parent / "open-questions.md")
+    items = proposed_decisions(decisions_folder) + questions + data["items"]
     counts = {page: {"needs_you": 0, "working": 0} for page in PAGES.values()}
     for item in items:
         item["page"] = page_of(item)

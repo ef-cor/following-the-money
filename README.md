@@ -51,7 +51,7 @@ uv run python tools/attention_app.py
 
 It opens http://127.0.0.1:8765, the author's page; tabs lead to the others.
 
-- **You** (`/`): what waits for you on every page, new ideas, and where every idea stands. Send an idea to the Architect, to the Marquee, or ahead to be built.
+- **You** (`/`): what waits for you on every page, new ideas, the open questions only you settle, and where every idea stands. Send an idea to the Architect, to the Marquee, or ahead to be built.
 - **Architect** (`/architect`): what it is reading while it plans, then its plan, whose choices come as options to pick. The Architect and the Marquee are Claude Code agents, which the server runs in the background (decision 0037).
 - **Marquee** (`/marquee`): its verdict and objections. Agree or disagree with any objection and say why; it answers each reply and gives its verdict again.
 - **Builder** (`/builder`): ideas with the go-ahead, and the agent's questions and proposed decisions. Answer by picking an option or writing; the agent sees it with your next message.

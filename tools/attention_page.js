@@ -156,7 +156,7 @@ function needOf(item) {
   const answer = data.answers[item.id];
   if (answer && answer.handled) return "Claude replied";
   return { decision: "Accept or reject", action: "Needs your action", later: "When you have time",
-           "older-record": "An older record to correct" }[item.kind] || "Open";
+           "older-record": "An older record to correct", question: "An open question" }[item.kind] || "Open";
 }
 
 // ---------- drawing ----------
@@ -238,6 +238,15 @@ function authorView(main) {
 
   const mine = data.items.filter((item) => item.kind === "idea" && item.stage === "author" && !item.done);
   if (mine.length) main.append(section("mine", "Your ideas", mine.map(ideaCard), true, mine.length));
+
+  const questions = data.items.filter((item) => item.kind === "question");
+  if (questions.length) {
+    main.append(section("questions", "Open questions", [
+      element("p", "hint", "Only you settle these (knowledge/open-questions.md). Answer one, and the Builder " +
+        "writes your answer down as a decision and takes the question off the list. Or make it an idea and " +
+        "send it to the Architect, who lays out the options."),
+      ...questions.map(questionCard)], true, questions.length));
+  }
 
   const ideas = data.items.filter((item) => item.kind === "idea" && !item.done);
   if (ideas.length) {
@@ -667,6 +676,28 @@ function buildCard(item) {
   return card;
 }
 
+// An open question: answered like the Builder's items, or turned into an idea, so
+// that the Architect lays out the options before the author settles it.
+function questionCard(item) {
+  const card = itemCard(item);
+  // Next to the answer's Send button: the last row of buttons in the card.
+  const rows = card.querySelectorAll(".actions");
+  const actions = rows.length ? rows[rows.length - 1] : card.appendChild(element("div", "actions"));
+  const button = element("button", "submit quiet", "Make it an idea");
+  button.type = "button";
+  button.title = "Add it under Your ideas, to send to the Architect for a plan with options";
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    const [, problem] = await post("/api/idea", { title: "Open question " + item.title, body: item.body });
+    if (problem) { toast(problem); button.disabled = false; return; }
+    toast("Added under Your ideas. Send it to the Architect for the options.");
+    await refresh(true);
+  });
+  // Before the error text, which the form keeps last in the row.
+  actions.insertBefore(button, actions.querySelector(".error"));
+  return card;
+}
+
 // One of the Builder's own items: a decision, an action, an older record, or what was not verified.
 function itemCard(item) {
   const card = cardShell(item);
@@ -694,8 +725,9 @@ function itemCard(item) {
   }
   if (!item.done) {
     const options = item.options || [];
-    card.append(form(item, options, () => options.length ? "Comment (optional)" : "Your answer",
-                     answer ? "Send new answer" : "Send"));
+    const hint = item.kind === "question" ? "Your answer: the Builder writes it down as a decision"
+      : options.length ? "Comment (optional)" : "Your answer";
+    card.append(form(item, options, () => hint, answer ? "Send new answer" : "Send"));
   }
   return card;
 }

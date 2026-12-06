@@ -52,8 +52,15 @@ if new:
         'you did, and set the item\'s "done" to true if nothing more is needed:'
     )
     for item_id, answer in new.items():
-        # Decisions are not among the items; their id, such as decision-0028, names the record.
+        # Decisions and open questions are not among the items: their id, such as
+        # decision-0028 or question-12, names the record or the question.
         title = titles.get(item_id, item_id)
+        if item_id.startswith("question-"):
+            number = item_id.removeprefix("question-")
+            title = (
+                f"open question {number} in knowledge/open-questions.md; an answer that "
+                "settles it needs a decision record, and the question leaves the file"
+            )
         choice = answer.get("choice") or "no option picked"
         comment = answer.get("text") or "none"
         lines.append(f"- {item_id} ({title}): {choice}. Comment: {comment}")

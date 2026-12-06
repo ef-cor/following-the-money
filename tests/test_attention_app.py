@@ -468,6 +468,47 @@ def test_a_running_role_reports_its_steps(files: tuple[Path, Path]) -> None:
     assert idea(attention, item_id)["run"] is None, "a step after the answer is ignored"
 
 
+# ---------- open questions (shown on the author's page) ----------
+
+QUESTIONS = """# Open questions
+
+Nothing here is decided.
+
+4. **Source-of-growth method.** How to separate the two.
+   A second line of the same question.
+12. **The prediction model (decisions [0026](decisions/0026-x.md)).** Still open: the horizon.
+"""
+
+
+def test_open_questions_are_read_from_the_knowledge_repo(files: tuple[Path, Path]) -> None:
+    attention, decisions = files
+    (decisions.parent / "open-questions.md").write_text(QUESTIONS, encoding="utf-8")
+    shown = attention_app.load(attention, decisions)
+    questions = [item for item in shown["items"] if item["kind"] == "question"]
+    assert [q["id"] for q in questions] == ["question-4", "question-12"]
+    assert questions[0]["title"] == "4. Source-of-growth method"
+    assert questions[0]["body"].endswith("A second line of the same question.")
+    assert questions[1]["title"] == "12. The prediction model (decisions 0026)", (
+        "links keep their text"
+    )
+    assert all(q["page"] == "author" and not q["needs_author"] for q in questions), (
+        "an open question waits until the author is ready; it does not count as needing them"
+    )
+
+
+def test_the_author_can_answer_an_open_question(files: tuple[Path, Path]) -> None:
+    attention, decisions = files
+    (decisions.parent / "open-questions.md").write_text(QUESTIONS, encoding="utf-8")
+    attention_app.save_answer("question-12", "", "One month.", attention, decisions)
+    data = attention_app.read_attention(attention)
+    data["answers"]["question-12"]["handled"] = True
+    attention_app.write_attention(data, attention)
+    shown = {item["id"]: item for item in attention_app.load(attention, decisions)["items"]}
+    assert shown["question-12"]["needs_author"], "the Builder's reply needs reading"
+    with pytest.raises(ValueError):
+        attention_app.save_answer("question-5", "", "No such question.", attention, decisions)
+
+
 # ---------- the server over HTTP ----------
 
 
@@ -578,7 +619,9 @@ def test_the_real_attention_file_is_well_formed() -> None:
     ids = [item["id"] for item in data["items"]]
     assert len(ids) == len(set(ids)), "two items share an id"
     for item in data["items"]:
-        assert item["kind"] in attention_app.KINDS[1:], f"{item['id']}: unknown kind"
+        kind = item["kind"]
+        assert kind in attention_app.KINDS, f"{item['id']}: unknown kind"
+        assert kind not in attention_app.FROM_KNOWLEDGE, f"{item['id']}: read from knowledge/"
         assert item["title"], f"{item['id']}: no title"
         assert isinstance(item.get("options", []), list), f"{item['id']}: options must be a list"
         if item["kind"] == "idea":
@@ -586,6 +629,8 @@ def test_the_real_attention_file_is_well_formed() -> None:
             assert isinstance(item["thread"], list), f"{item['id']}: thread must be a list"
     for item_id in data["answers"]:
         # An answered decision leaves the page once its record is accepted or rejected,
-        # so a decision id only has to name a record that exists.
+        # so a decision id only has to name a record that exists. A settled open question
+        # leaves its file, and its number is never reused, so any question number will do.
         record = list(attention_app.DECISIONS.glob(item_id.removeprefix("decision-") + "-*.md"))
-        assert item_id in ids or (item_id.startswith("decision-") and record), item_id
+        question = item_id.startswith("question-") and item_id[9:].isdigit()
+        assert item_id in ids or (item_id.startswith("decision-") and record) or question, item_id

@@ -141,6 +141,13 @@ def test_answers_hook_passes_on_an_answer_not_yet_handled(tmp_path: Path) -> Non
     assert "push (Push to GitHub): Push now" in result.stdout
 
 
+def test_answers_hook_says_an_open_question_needs_a_record(tmp_path: Path) -> None:
+    write_answers(tmp_path, {"question-12": {"choice": "", "text": "One month.", "handled": False}})
+    result = run_hook("new_answers.py", {"prompt": "hi"}, tmp_path)
+    assert "question-12 (open question 12 in knowledge/open-questions.md" in result.stdout
+    assert "needs a decision record" in result.stdout
+
+
 def test_answers_hook_is_silent_once_answers_are_handled(tmp_path: Path) -> None:
     write_answers(tmp_path, {"push": {"choice": "Push now", "text": "", "handled": True}})
     assert run_hook("new_answers.py", {"prompt": "hi"}, tmp_path).stdout == ""
