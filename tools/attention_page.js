@@ -405,6 +405,20 @@ function planCard(item) {
     const part = kept(`plan:${item.id}:${item.thread.length}`, true, "part");
     part.append(element("summary", "", "The plan"), markdownBlock(plan.text));
     card.append(part);
+    // The plan follows the recommendations. A pick against one, or another approach
+    // written in the box, is not in the plan yet: the Marquee would review a plan
+    // that does not match the picks (seen in the first real run).
+    const responses = item.responses || {};
+    const against = points.filter((point) => {
+      const response = responses[point.id];
+      return response && (response.choice ? response.choice !== point.recommended : Boolean(response.text));
+    });
+    if (against.length) {
+      card.append(element("p", "note warn", `You went another way than the recommendation on ` +
+        `${against.map((point) => point.id).join(", ")}, and the plan was written for the recommendation. ` +
+        "Revise has the Architect rework the plan around your picks; Send to Marquee reviews the plan as it is, " +
+        "and the Marquee will object to the mismatch."));
+    }
   }
   if (item.run && item.run.status === "failed") card.append(element("div", "failure", "The run failed: " + item.run.error));
   card.append(history(item), movesForm(item,
