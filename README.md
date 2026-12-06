@@ -16,7 +16,7 @@ The project asks how global liquidity and six asset classes have grown since 200
 | `knowledge/experiments.md` | Each experiment, with the expectation written before the run |
 | `CLAUDE.md` | Standing instructions for the coding agent |
 | `following_money/` | The core model: data, inputs, the ridge regression, the month-by-month test and its measures |
-| `results/` | The model's outputs: the measures of experiment E001 and the latest prediction |
+| `results/` | The model's outputs: the measures of experiments E001 and E002, the latest prediction, and the page that reports E001 to business readers |
 | `tools/` | The role pages, where the author moves ideas through the Architect and the Marquee, picks between the Architect's options, argues with the Marquee and answers the agent; the Pedagogue's page; the runner that starts the roles |
 | `.claude/` | Agent tooling: hooks, permissions, skills, two reviewer subagents and the three role agents (Architect, Marquee, Pedagogue) |
 | `tests/` | Tests, including checks that the knowledge repo is consistent |
@@ -24,15 +24,16 @@ The project asks how global liquidity and six asset classes have grown since 200
 
 ## Status
 
-Topic, starting date and asset classes are decided, the prediction model is the heart of the project, and the agent tooling is set up. The core model is built and its first experiment (E001) has run; see `knowledge/experiments.md`.
+Topic, starting date and asset classes are decided, the prediction model is the heart of the project, and the agent tooling is set up. The core model is built, and its experiments E001 and E002 are in `knowledge/experiments.md`.
 
 ## Running the model
 
 ```
 uv run python -m following_money.run
+uv run python -m following_money.run --experiment E002
 ```
 
-The first run downloads the data (decision 0034) into `data/raw/`, which is not committed. It prints the measures of experiment E001 and writes them, with the latest prediction, to `results/`.
+The first run downloads the data (decision 0034) into `data/raw/`, which is not committed. The first command runs experiment E001, prints its measures and writes them, with the latest prediction, to `results/`. The second runs E002, the same model trained from 2004 instead of 2008 (decision 0039), and writes its measures and its comparison with E001; only E001's prediction feeds the briefing.
 
 ## The attention page and the four roles
 

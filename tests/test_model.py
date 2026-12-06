@@ -6,12 +6,14 @@ the end of a month must not change when anything after that month changes.
 """
 
 import math
+from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from following_money import dataset, evaluate, model, sources
+from following_money import dataset, evaluate, model, run, sources
 
 
 def months(first: str, count: int) -> "pd.PeriodIndex":
@@ -161,10 +163,39 @@ def test_walk_forward_starts_after_sixty_months_and_bitcoin_joins_late() -> None
     assert str(predictions["bitcoin"].first_valid_index()) == "2019-02"
 
 
-def test_walk_forward_never_uses_later_data() -> None:
+def test_an_earlier_start_moves_the_first_prediction_by_as_many_months() -> None:
+    returns, money = made_up_data()
+    earlier = pd.Period("2007-01", freq="M")  # 12 months before model.START
+    predictions = model.walk_forward(returns, money, with_liquidity=True, start=earlier)
+    assert str(predictions.index.min()) == "2012-02"
+
+
+def test_an_earlier_start_does_not_change_bitcoins_predictions() -> None:
+    # Bitcoin's data begins after both starts, so it learns from the same rows (E002's check).
+    returns, money = made_up_data()
+    earlier = pd.Period("2006-02", freq="M")
+    usual = model.walk_forward(returns, money, with_liquidity=True)["bitcoin"].dropna()
+    early = model.walk_forward(returns, money, with_liquidity=True, start=earlier)
+    pd.testing.assert_series_equal(usual, early["bitcoin"].dropna())
+
+
+def test_training_at_gives_the_rows_and_the_unshrunk_average() -> None:
+    returns, money = made_up_data()
+    decision = pd.Period("2013-02", freq="M")  # the first prediction from model.START
+    training = model.training_at(returns, money, decision)
+    assert "bitcoin" not in training  # not enough Bitcoin months yet
+    # Target months 2008-01 to 2012-12: 60 rows, and their mean relative return.
+    target = model.relative_returns(returns).loc["2008-01":"2012-12"]
+    for asset in ["equities", "gold", "real_estate"]:
+        assert training[asset]["rows"] == 60
+        assert training[asset]["average"] == pytest.approx(target[asset].mean())
+
+
+@pytest.mark.parametrize("start", [model.START, pd.Period("2006-01", freq="M")])
+def test_walk_forward_never_uses_later_data(start: "pd.Period") -> None:
     returns, money = made_up_data()
     decision = pd.Period("2014-06", freq="M")
-    before = model.walk_forward(returns, money, with_liquidity=True).loc[[decision]]
+    before = model.walk_forward(returns, money, with_liquidity=True, start=start).loc[[decision]]
 
     # Change everything that was not yet known at the end of June 2014: every
     # return after June (after April for real estate), and liquidity after May.
@@ -175,8 +206,8 @@ def test_walk_forward_never_uses_later_data() -> None:
     changed_returns.loc[changed_returns.index > decision - 2, "real_estate"] = 0.5
     changed_money.loc[changed_money.index > decision - 1] = 99.0
 
-    after = model.walk_forward(changed_returns, changed_money, with_liquidity=True).loc[[decision]]
-    pd.testing.assert_frame_equal(before, after)
+    after = model.walk_forward(changed_returns, changed_money, with_liquidity=True, start=start)
+    pd.testing.assert_frame_equal(before, after.loc[[decision]])
 
 
 def test_tilt_gives_shares_only_to_classes_expected_to_beat_the_average() -> None:
@@ -214,6 +245,93 @@ def test_a_month_is_not_scored_until_every_predicted_class_has_a_return() -> Non
     )
     predictions = pd.DataFrame({"a": [3.0], "b": [2.0], "c": [1.0], "d": [4.0]}, index=index[:1])
     assert evaluate.score(predictions, returns).empty
+
+
+def test_calendar_years_count_each_years_mean_once() -> None:
+    index = pd.PeriodIndex(["2010-11", "2010-12", "2011-01", "2012-01", "2012-02"], freq="M")
+    scores = pd.DataFrame({"ic": [0.4, 0.2, -0.1, 0.5, 0.1]}, index=index)
+    years = run.calendar_years(scores)
+    by_year = [0.3, -0.1, 0.3]  # 2010, 2011, 2012: each year's mean, whatever its months
+    assert years["mean_ic_by_year"] == pytest.approx(dict(zip(["2010", "2011", "2012"], by_year)))
+    assert (years["years"], years["positive"]) == (3, 2)
+    assert years["t"] == pytest.approx(evaluate.t_statistic(pd.Series(by_year)))
+
+
+def test_ic_difference_uses_only_the_months_both_score() -> None:
+    a = pd.DataFrame({"ic": [0.5, 0.3, 0.1]}, index=months("2010-01", 3))
+    b = pd.DataFrame({"ic": [0.1, 0.2]}, index=months("2010-02", 2))
+    difference = run.ic_difference(a, b)
+    assert difference["months"] == 2
+    assert difference["mean_ic_difference"] == pytest.approx(((0.3 - 0.1) + (0.1 - 0.2)) / 2)
+
+
+def test_a_year_that_sums_to_exactly_zero_is_not_counted_as_positive() -> None:
+    # Rank correlations are fractions such as 9/35; their mean can be 0 up to rounding error.
+    index = months("2022-01", 3)
+    scores = pd.DataFrame({"ic": [0.1, 0.2, -0.3]}, index=index)  # sums to about 5.6e-17
+    years = run.calendar_years(scores)
+    assert (years["positive"], years["zero"]) == (0, 1)
+
+
+def test_the_summary_file_has_no_nan() -> None:
+    cleaned = run.without_nan({"t": math.nan, "inner": {"x": 1.0, "y": math.nan}, "n": 3})
+    assert cleaned == {"t": None, "inner": {"x": 1.0, "y": None}, "n": 3}
+
+
+def test_a_refit_that_differs_from_the_recorded_scores_is_refused(tmp_path: "Path") -> None:
+    returns, money = made_up_data()
+    _, scores = run.methods(returns, money, model.START)
+    table = pd.concat({name: s for name, s in scores.items()}, axis=1)
+    table.to_csv(tmp_path / "e001_scores.csv", index_label="predicted_month")
+    run.check_same_as_recorded("E001", scores["full"], tmp_path)  # the same: no error
+    changed = scores["full"].copy()
+    changed["ic"] = changed["ic"].to_numpy(dtype=float) + np.where(
+        np.arange(len(changed)) == 5, 0.01, 0.0
+    )
+    with pytest.raises(RuntimeError, match="no longer scores"):
+        run.check_same_as_recorded("E001", changed, tmp_path)
+
+
+def test_the_comparison_of_an_earlier_start_on_made_up_data() -> None:
+    returns, money = made_up_data()
+    full, scores = run.methods(returns, money, run.EXPERIMENTS["E002"].start)
+    other_full, other_scores = run.methods(returns, money, model.START)
+    blocks: dict[str, Any] = run.comparison(
+        returns, money, "E002", full, scores, other_full, other_scores["full"]
+    )
+    shared, mine = other_scores["full"].index, scores["full"].index
+    compared = blocks["compared_with"]
+    assert compared["ic_difference"]["months"] == len(shared)
+    assert 0 < compared["months_with_a_different_ranking"] <= len(shared)
+    assert compared["months_with_a_different_best"] <= compared["months_with_a_different_ranking"]
+    assert compared["bitcoin_months_match"] and compared["bitcoin_largest_difference"] == 0.0
+    assert blocks["e002_on_e001_months"]["methods"]["full"]["months"] == len(shared)
+    assert blocks["new_months"]["methods"]["full"]["months"] == len(mine) - len(shared)
+    assert blocks["class_averages"]["made_at_end_of"] == str(shared.min() - 1)
+    early = blocks["class_averages"]["E002"]["equities"]["rows"]
+    assert early > blocks["class_averages"]["E001"]["equities"]["rows"] == 60
+
+
+def test_training_at_an_earlier_start_learns_from_more_rows() -> None:
+    returns, money = made_up_data()
+    decision = pd.Period("2013-02", freq="M")
+    earlier = model.training_at(returns, money, decision, pd.Period("2007-01", freq="M"))
+    assert earlier["equities"]["rows"] == 72
+
+
+def test_liquidity_spread_splits_the_decision_months_at_2008() -> None:
+    _, money = made_up_data()
+    spread = run.liquidity_spread(money, pd.Period("2006-02", freq="M"))
+    table = model.liquidity_inputs(money)
+    expected = float(table.loc["2006-01":"2007-12", "fed_funds_3"].std())
+    assert spread["fed_funds_3"]["2006-01 to 2007-12"] == pytest.approx(expected)
+    assert set(spread["fed_funds_3"]) == {"2006-01 to 2007-12", "2008-01 on"}
+
+
+def test_only_the_model_of_record_feeds_the_briefing() -> None:
+    assert run.MODEL_OF_RECORD == "E001"
+    assert run.EXPERIMENTS["E001"].start == model.START
+    assert run.EXPERIMENTS["E002"].compare_with == "E001"
 
 
 def test_chance_is_one_over_the_number_of_classes() -> None:

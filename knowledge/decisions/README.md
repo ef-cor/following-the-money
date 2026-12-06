@@ -53,6 +53,7 @@ When a record names another, it links to it with a relative Markdown link: `[001
 | [0036](0036-work-moves-through-four-roles-and-the-author-routes-every-step.md) | Work moves through four roles (author, Architect, Marquee, Pedagogue), and the author routes every step | accepted |
 | [0037](0037-the-page-runs-the-roles-as-headless-claude-code.md) | The attention page runs the roles as Claude Code without a chat window | accepted |
 | [0038](0038-each-role-has-its-own-page-the-architect-offers-options-and-the-marquee-discusses.md) | Each role has its own page; the Architect offers options to pick, and the Marquee discusses its objections | accepted |
+| [0039](0039-more-data-from-more-months-not-weeks-e002-trains-from-2004.md) | More data from more months, not weeks: experiment E002 trains from 2004 | proposed |
 
 ## Removed numbers
 

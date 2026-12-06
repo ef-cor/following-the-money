@@ -6,7 +6,8 @@ classes. Its inputs are the asset class's own recent trend and the state of
 global liquidity, each used only from when it would have been published.
 
 The month-by-month test (walk_forward) refits the models every month on the
-months before, as if the model had been run live since 2013.
+months before, as if the model had been run live from its first prediction:
+2013 when it learns from 2008 on (E001), 2009 when it learns from 2004 on (E002).
 """
 
 from dataclasses import dataclass
@@ -16,7 +17,8 @@ import pandas as pd
 
 from following_money.dataset import ASSETS, log_returns
 
-# The first month whose return the model learns from (decision 0006: 2008).
+# The first month whose return the model learns from (decision 0006: 2008). This
+# is E001's start; walk_forward takes another one as `start` (E002: 2004-02).
 START = pd.Period("2008-01", freq="M")
 
 # How many months after a month ends its return is known. Gold and commodities
@@ -133,41 +135,112 @@ def predict(model: Ridge, x: "np.ndarray") -> "np.ndarray":
     return np.asarray(model.intercept + standard @ model.coefficients, dtype=float)
 
 
+def first_row(months: "pd.PeriodIndex", start: "pd.Period") -> int:
+    """Row position of the first decision month, start - 1, whose target month is start.
+
+    If start - 1 is before the table's first month, this is row 0.
+    """
+    ordinals = np.array([month.ordinal for month in months])
+    return int(np.searchsorted(ordinals, (start - 1).ordinal))
+
+
+def asset_arrays(
+    returns: "pd.DataFrame", money: "pd.DataFrame", asset: str, with_liquidity: bool
+) -> tuple["np.ndarray", "np.ndarray"]:
+    """One asset class's inputs and targets as arrays, one row per month of the returns table.
+
+    Row d of the inputs is what is known at the end of month d; row d of the
+    targets is the class's relative return over month d+1.
+    """
+    months = pd.PeriodIndex(returns.index)
+    x_all = inputs(returns, money, asset, with_liquidity).reindex(months).to_numpy(dtype=float)
+    y_all = relative_returns(returns).shift(-1)[asset].to_numpy(dtype=float)
+    return x_all, y_all
+
+
+def training_window(
+    x_all: "np.ndarray", y_all: "np.ndarray", i: int, first: int
+) -> tuple["np.ndarray", "np.ndarray"] | None:
+    """The rows a model for decision row i learns from, or None if it does not predict at row i.
+
+    These are the rows from `first` to the last one whose target month is
+    published at row i (TRAINING_LAG), without rows that miss an input or the
+    target. None when fewer than MIN_MONTHS rows lie in that range, when an input
+    is missing at row i itself, or when fewer than MIN_ASSET_MONTHS rows are usable.
+    """
+    last = i - TRAINING_LAG - 1  # the last row whose target month is published at i
+    if last - first + 1 < MIN_MONTHS or np.isnan(x_all[i]).any():
+        return None
+    x, y = x_all[first : last + 1], y_all[first : last + 1]
+    usable = ~np.isnan(x).any(axis=1) & ~np.isnan(y)
+    if usable.sum() < MIN_ASSET_MONTHS:
+        return None
+    return x[usable], y[usable]
+
+
 def walk_forward(
-    returns: "pd.DataFrame", money: "pd.DataFrame", with_liquidity: bool, alpha: float = ALPHA
+    returns: "pd.DataFrame",
+    money: "pd.DataFrame",
+    with_liquidity: bool,
+    alpha: float = ALPHA,
+    start: "pd.Period" = START,
 ) -> "pd.DataFrame":
     """Predicted relative returns, made month by month using only what was known then.
 
     Row t holds the predictions made at the end of month t for month t+1. A
     model for decision month t learns from the pairs (inputs at d, relative
-    return of month d+1) whose month d+1 is START or later and at most
+    return of month d+1) whose month d+1 is `start` or later and at most
     t - TRAINING_LAG, so every return it learns from was published by then.
     An asset class with no prediction is missing from the row.
+
+    `start` is the first target month the models learn from (E001: 2008-01,
+    E002: 2004-02). An earlier start gives every model more months to learn
+    from, and the first prediction comes earlier, MIN_MONTHS after it. Months
+    before every input exists drop out as missing rows, so a start earlier
+    than the data gives fewer usable rows than MIN_MONTHS suggests.
 
     The loop works on row positions: row i is month i of the returns table,
     whose months follow each other without gaps (dataset.complete_months).
     """
     months = pd.PeriodIndex(returns.index)
-    ordinals = np.array([month.ordinal for month in months])
-    # Position of the first decision month, START - 1, whose target is START.
-    first = int(np.searchsorted(ordinals, (START - 1).ordinal))
-    target = relative_returns(returns).shift(-1)  # row d: the relative return of month d+1
+    first = first_row(months, start)
     predictions = np.full((len(months), len(ASSETS)), np.nan)
 
     for column, asset in enumerate(ASSETS):
-        x_all = inputs(returns, money, asset, with_liquidity).reindex(months).to_numpy(dtype=float)
-        y_all = target[asset].to_numpy(dtype=float)
+        x_all, y_all = asset_arrays(returns, money, asset, with_liquidity)
         for i in range(len(months)):
-            last = i - TRAINING_LAG - 1  # the last row whose target month is published at i
-            if last - first + 1 < MIN_MONTHS or np.isnan(x_all[i]).any():
+            window = training_window(x_all, y_all, i, first)
+            if window is None:
                 continue
-            x, y = x_all[first : last + 1], y_all[first : last + 1]
-            usable = ~np.isnan(x).any(axis=1) & ~np.isnan(y)
-            if usable.sum() < MIN_ASSET_MONTHS:
-                continue
-            model = fit_ridge(x[usable], y[usable], alpha)
+            model = fit_ridge(*window, alpha)
             predictions[i, column] = predict(model, x_all[i : i + 1])[0]
     return pd.DataFrame(predictions, index=months, columns=ASSETS).dropna(how="all")
+
+
+def training_at(
+    returns: "pd.DataFrame",
+    money: "pd.DataFrame",
+    decision: "pd.Period",
+    start: "pd.Period" = START,
+    with_liquidity: bool = True,
+) -> dict[str, dict[str, float]]:
+    """What each class's model learns from at one decision month: rows, and their average target.
+
+    For each asset class that predicts at the end of `decision`: "rows", how many
+    months it learns from, and "average", its mean relative return over those
+    months. The average is the regression's intercept, which ridge does not
+    shrink, so it is the part of a prediction that depends on the start
+    month most directly (E002's check of its verdict (c)).
+    """
+    months = pd.PeriodIndex(returns.index)
+    first = first_row(months, start)
+    i = first_row(months, decision + 1)  # the row of the decision month itself
+    result = {}
+    for asset in ASSETS:
+        window = training_window(*asset_arrays(returns, money, asset, with_liquidity), i, first)
+        if window is not None:
+            result[asset] = {"rows": float(len(window[1])), "average": float(window[1].mean())}
+    return result
 
 
 def momentum(returns: "pd.DataFrame") -> "pd.DataFrame":

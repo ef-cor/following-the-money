@@ -76,6 +76,58 @@ One entry per experiment, numbered in order. The question, method and expectatio
   - **Equities are taken as known at the end of each month.** The prices were public then, but the French file arrives one to two months later. So the newest complete prediction, made at the end of 2026-10 for 2026-11, describes a month that is already over.
   - **Bond returns** use a duration of 8.5. It is computed for a 10-year bond at par (between 8.2 and 9.0 for yields of 2 to 4 per cent), not quoted from a source.
 
+## E002: Does training from 2004 instead of 2008 change E001's verdicts or improve its ranking?
+
+- Date: 2026-12-06. Written before E002 was run, and before the code that runs it existed. It was designed **after** E001's result was known: E001's (a) came out at t 1.85, just short of 2.0. It comes from the author's idea to give the model more data points. Weekly data was looked at and dropped, because three of the six classes have no free weekly series back to 2008 ([0039](decisions/0039-more-data-from-more-months-not-weeks-e002-trains-from-2004.md)). This is the only variant that will be run.
+- Question: E001's model, learning from target months from 2004-02 instead of 2008-01:
+  - (a) does it predict relative performance, and (b) does liquidity add something, over all its scored months?
+  - (c) does a training window that starts in 2004 improve the ranking on E001's months?
+- Method:
+  - **Everything as in E001, word for word, except the first target month** the full model and the trend-only model learn from: 2004-02 instead of 2008-01. 2004-02 is the first target month with every input. `WALCL` starts on 2002-12-18, and the 12-month liquidity change at decision month 2004-01, used one month late, needs the total for 2002-12.
+  - **Same data files as E001** (downloaded 2026-12-05, in `data/raw/`). Same inputs, alpha 50, minimums (60 months; 36 per class) and thresholds. Run in December 2026, so that the unfinished current month is the same one E001 left out.
+  - **Months scored.** The first prediction is expected for 2009-04, which gives about 210 months, 2009-04 to 2026-09:
+    - 163 of them are E001's months (2013-03 to 2026-09);
+    - 47 are new (2009-04 to 2013-02). All of them have five classes, because Bitcoin joins at 2019-03 in both runs.
+  - **(c).** On the months both experiments score: the monthly IC(E002 full) − IC(E001 full), with t as in E001. E001's full model is fitted again in the same run, on the same files.
+- Results to report:
+  - E001's table (hit rate, mean IC and t for the full model, trend only and momentum, and chance) and the difference IC(full) − IC(trend only):
+    - over all of E002's scored months;
+    - on E001's months only;
+    - on the 47 new months, with their own t.
+  - (c): mean difference, t and number of months.
+  - **Calendar years.** How many years are scored, how many have a positive mean IC, and t with each year's mean IC as one observation (as E001's entry did: t 1.36, 9 of 14 years). Given for all of E002's months, and for E002 on E001's months.
+  - **Class averages.** Each class's average relative return over the training rows of the full model's fit that predicts 2013-03 (the regression's intercept), in both runs.
+  - **Checks:**
+    - training rows per class at the first prediction (expected: 60 for each of the five classes);
+    - Bitcoin's predictions are the same in both runs;
+    - the spread (standard deviation) of each liquidity input over decision months 2004-01 to 2007-12, against 2008-01 onwards;
+    - re-running E001 with the new code leaves `results/` unchanged.
+  - Secondary, as in E001: IC per class, and holding.
+  - **Added before the run, after the `analysis-reviewer` read the code** (2026-12-06). None of these changes a verdict rule:
+    - Next to (c): in how many of the shared months the two models rank the classes differently, and pick a different best; and (c)'s difference counted by calendar years (years, positive, zero, t). E002's fits hold all of E001's rows plus a fixed block of early months, so the differences cluster in the early shared months and the monthly t overstates the evidence.
+    - A year whose mean is exactly zero is counted as zero, not as positive. Rank correlations of five or six classes are fractions such as 9/35, so a year can sum to exactly zero. That is what happened in E001: its "9 of 14 years positive" is really 8 positive, 1 exactly zero (2022) and 5 negative. Its t of 1.36 by years does not change.
+    - E002 refuses `--refresh`, and it stops if E001's model, fitted again in the same run, does not score exactly as `results/e001_scores.csv` says. Either case would mean the data or the month had changed.
+- Counts as support:
+  - (a) and (b): E001's rules, over all of E002's scored months.
+  - (c): mean IC(E002 full) − IC(E001 full) > 0 with t ≥ 2.0.
+- Counts as no support:
+  - (a) and (b): E001's rules.
+  - (c): a mean difference ≤ 0, or t < 1.0, or no t at all because the two models rank the classes the same way in every month.
+  - Anything between is inconclusive. A mean difference below 0 with t ≤ −2.0 counts as no support, and will be reported as "the earlier start made the ranking worse".
+- How the verdicts will be read, written beforehand:
+  - **E002 does not change E001's verdicts.** E001 stays the model of record, and its prediction feeds the briefing. E002 is a second reading.
+  - **If E002's (a) passes**, it will be reported as: "With training from 2004, the model passes on 210 months, 163 of which are E001's; the test was designed after E001's result." It will not be called an independent second pass, and the 47 new months' own figures will be given next to it.
+  - **What (c) can and cannot show.** (c) measures whether the longer window ranks better on the same months. It cannot tell whether that comes from learning trend and liquidity better or from different class averages. The years 2004 to 2007 change each class's average relative return, which the ridge regression does not shrink. That is why the class averages at 2013-03 are reported.
+- Expectation, written beforehand:
+  - **The new months.** All 47 have five classes. In E001's five-class months the model was at chance: hit rate 0.181 against 0.200, and IC 0.042 against momentum's 0.175.
+  - **(a).** If the new months look like that, the mean IC is about (12.63 + 47 × 0.042) / 210 ≈ 0.069. With E001's monthly standard deviation of about 0.54, t ≈ 1.9. Hits come to about 45 + 8.5 ≈ 53.5 for the model, against 46 + 11 ≈ 57 for momentum; momentum's hits on E001's months cannot change. So (a) most likely stays **inconclusive**, because the hit rate is not above momentum's, whatever t does.
+  - **(b)** not supported.
+  - **(c)** uncertain in sign and size. With standardised inputs the coefficients shrink by about n / (n + 50). That factor is 0.55 at E001's first prediction (60 rows) and 0.68 at E002's fit for the same month (107 rows), and the class averages also change with the window.
+  - These figures are a rough estimate (by the Marquee, in its review of the plan), not a calculation on E002's data.
+- Result:
+- Verdict:
+- Notes:
+
 ## Template
 
 ```markdown
