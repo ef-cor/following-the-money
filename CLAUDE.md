@@ -1,6 +1,6 @@
 # Following the money
 
-Case study for the course MPMD2.3 Emerging Technologies and AI. The project tracks global liquidity and how six asset classes grow and move relative to each other from 2008 onward. At its heart is a model that predicts the flow of money between the asset classes from real-world conditions such as liquidity and how it is distributed (decision 0026). It is built as an AI-first codebase, which the case study also shows.
+Case study for the course MPMD2.3 Emerging Technologies and AI. The project tracks global liquidity and how six asset classes grow and move relative to each other from 2008 onward. At its heart is a model that predicts the flow of money between the asset classes from real-world conditions such as liquidity and how it is distributed (decision 0026). The case study has two tiers (decision 0042): first, how a codebase is built and a hard problem worked on with AI tools; second, the problem itself, with the model at its heart. The documentation and the presentation report both.
 
 Read `knowledge/project-brief.md` before starting any task. The course rules are in `docs/Assessment.txt`.
 

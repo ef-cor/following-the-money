@@ -27,7 +27,7 @@ The asset classes are global equities, government bonds, gold, Bitcoin, commodit
 
 ## What the project demonstrates
 
-The heart of the project is the prediction model (decision [0026](decisions/0026-a-model-that-predicts-the-flow-of-money-is-at-the-heart.md)). The case study also shows how an AI engineer works: a codebase where a coding agent does most of the implementation, steered by standing instructions, a knowledge repo, decision records and automated checks, with a list of what needs the author. The author reads the code, guided by one walkthrough of the whole codebase written at the end (decision [0027](decisions/0027-no-briefs-one-walkthrough-at-the-end.md)).
+The case study has two tiers (decision [0042](decisions/0042-the-case-study-has-two-tiers-the-way-of-building-with-ai-first-the-liquidity-model-second.md)). The first is how an AI engineer works: a codebase where a coding agent does most of the implementation, steered by standing instructions, a knowledge repo, decision records and automated checks, with a list of what needs the author. The author reads the code, guided by one walkthrough of the whole codebase written at the end (decision [0027](decisions/0027-no-briefs-one-walkthrough-at-the-end.md)). The second tier is the problem that way of working is tried on, with the prediction model at its heart (decision [0026](decisions/0026-a-model-that-predicts-the-flow-of-money-is-at-the-heart.md)).
 
 ## Known limits
 
