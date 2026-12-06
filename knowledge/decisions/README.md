@@ -57,6 +57,7 @@ When a record names another, it links to it with a relative Markdown link: `[001
 | [0040](0040-the-source-of-growth-is-measured-as-each-asset-class-against-the-money-supply.md) | The source of growth is measured as each asset class against the money supply | accepted |
 | [0041](0041-the-briefing-takes-its-causes-from-dated-central-bank-announcements-and-covers-each-refresh-and-the-whole-period.md) | The briefing takes its causes from dated central bank announcements, and covers each refresh and the whole period | accepted |
 | [0042](0042-the-case-study-has-two-tiers-the-way-of-building-with-ai-first-the-liquidity-model-second.md) | The case study has two tiers: how a codebase is built with AI tools first, the liquidity model second | accepted |
+| [0043](0043-the-briefing-is-written-by-claude-through-claude-code-with-policy-decisions-from-fred-as-evidence.md) | The briefing is written by Claude Opus 5.5 through Claude Code, with policy decisions read from FRED as its evidence | accepted |
 
 ## Removed numbers
 

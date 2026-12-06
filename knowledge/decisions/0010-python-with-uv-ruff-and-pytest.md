@@ -28,7 +28,7 @@ The project is written in Python. uv manages the Python version and the dependen
 ## Consequences
 
 - To get closer to what Rust's compiler would give, the Python code should carry type annotations checked in strict mode, and data should be checked against an expected shape when it is loaded. Both are part of the pipeline proposed in decision 0013, now in [0027](0027-no-briefs-one-walkthrough-at-the-end.md).
-- Where the data is stored and where the briefing is published: locally, in folders git does not track ([minor-decisions.md](minor-decisions.md), 2026-12-06). Which LLM writes the briefing is still open (open question 6).
+- Where the data is stored and where the briefing is published: locally, in folders git does not track ([minor-decisions.md](minor-decisions.md), 2026-12-06). The LLM that writes the briefing is Claude Opus 5.5, called through Claude Code ([0043](0043-the-briefing-is-written-by-claude-through-claude-code-with-policy-decisions-from-fred-as-evidence.md)).
 - If the author prefers another stack, this record is rejected and the hook, the test and the workflow file are the only things to replace.
 
-Updated on 2026-12-06: record 0016 was merged into this one ([0033](0033-how-decisions-are-recorded.md)); the author settled where the data and the briefings are kept (one line in [minor-decisions.md](minor-decisions.md)).
+Updated on 2026-12-06: record 0016 was merged into this one ([0033](0033-how-decisions-are-recorded.md)); the author settled where the data and the briefings are kept (one line in [minor-decisions.md](minor-decisions.md)), and which LLM writes the briefing ([0043](0043-the-briefing-is-written-by-claude-through-claude-code-with-policy-decisions-from-fred-as-evidence.md)).

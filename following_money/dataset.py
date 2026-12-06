@@ -78,7 +78,11 @@ def liquidity(
     - total: Fed + ECB + Bank of Japan, in billions of US dollars;
     - fed_share: the Federal Reserve's part of that total (0 to 1);
     - m2: US money stock M2, in billions of US dollars;
-    - fed_funds: the federal funds rate, in percent.
+    - fed_funds: the federal funds rate, in percent;
+    - fed, ecb, boj: each central bank's balance sheet, in billions of US dollars;
+    - ecb_eur, boj_jpy: the ECB's in billions of euros and the Bank of Japan's in
+      billions of yen, free of exchange-rate moves.
+    The model uses none of the last five; the briefing reports them (decision 0043).
     """
     fed = fed_millions_usd / 1000
     ecb = ecb_millions_eur * usd_per_eur / 1000
@@ -91,6 +95,11 @@ def liquidity(
             "fed_share": fed / total,
             "m2": m2_billions_usd,
             "fed_funds": fed_funds_percent,
+            "fed": fed,
+            "ecb": ecb,
+            "boj": boj,
+            "ecb_eur": ecb_millions_eur / 1000,
+            "boj_jpy": boj_100_millions_yen * 0.1,
         }
     )
     return complete_months(table)

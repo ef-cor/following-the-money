@@ -24,3 +24,6 @@ Thumbs.db
 
 # Downloaded data: third-party terms, not redistributed (decision 0034)
 /data/
+
+# Briefings: they hold downloaded values (knowledge/decisions/minor-decisions.md, 2026-12-06)
+/briefings/

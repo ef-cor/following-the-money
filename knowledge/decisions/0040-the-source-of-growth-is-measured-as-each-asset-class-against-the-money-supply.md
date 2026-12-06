@@ -35,4 +35,6 @@ The reasons are Claude Code's.
 - Two details are settled when the step is built:
   - which money measure to use, US M2 or the three central banks' total from [0034](0034-free-monthly-data-for-the-assets-and-liquidity-not-committed.md);
   - which flow data is free to use, registered with the `add-source` skill first.
-- The asset classes are price series, so the ratio compares prices with money, not market values with money.
+- The ratio compares prices with money, not market values with money. Equities and bonds are total returns, which include dividends and interest; the other four classes are prices only, so their ratios are not like for like.
+
+Updated on 2026-12-07: equities and bonds are total returns, not price series, as the analysis reviewer found; the briefing uses US M2 as the money measure for now (one line in [minor-decisions.md](minor-decisions.md)).
